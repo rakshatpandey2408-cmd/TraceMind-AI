@@ -1,5 +1,6 @@
 """Build the shareable static dashboard with a local CSV worker."""
 from pathlib import Path
+from hashlib import sha256
 import json
 import shutil
 import argparse
@@ -10,9 +11,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def build(output: Path) -> None:
-    (output / "static").mkdir(exist_ok=True, parents=True)
-    for asset in ("app.js", "style.css", "charts.js", "forest-worker.js"):
-        shutil.copyfile(STATIC / asset, output / "static" / asset)
+    # Keep the HTML, JS, stylesheet and worker on the same release after redeploys.
+    assets = ("app.js", "style.css", "charts.js", "forest-worker.js")
+    version = sha256(b"".join((STATIC / asset).read_bytes() for asset in assets)).hexdigest()[:16]
+    target = output / "static" / version
+    target.mkdir(exist_ok=True, parents=True)
+    for asset in assets:
+        source = (STATIC / asset).read_text(encoding="utf-8")
+        source = source.replace("./static/forest-worker.js", f"./static/{version}/forest-worker.js")
+        (target / asset).write_text(source, encoding="utf-8")
     for sample in ("baseline.csv", "observed.csv"):
         shutil.copyfile(ROOT / "data" / sample, output / sample)
     html = (STATIC / "index.html").read_text(encoding="utf-8")
@@ -26,7 +33,7 @@ def build(output: Path) -> None:
     html = html.replace('<p>Use at least 40', '<p>Analysis runs in this browser. Files stay on your device. '
                         'The browser trains a separate forest, so flags can differ from the Python demo.</p>'
                         '<p>Use at least 40')
-    html = html.replace('"/static/', '"./static/')
+    html = html.replace('"/static/', f'"./static/{version}/')
     (output / "index.html").write_text(html, encoding="utf-8")
 
 
