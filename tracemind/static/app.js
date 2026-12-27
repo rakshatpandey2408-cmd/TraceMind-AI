@@ -1,6 +1,10 @@
 'use strict';
 const el = id => document.getElementById(id);
 const snapshot = JSON.parse(el('snapshot').textContent);
+const browserBuild = el('snapshot').dataset.mode === 'browser';
+function engineName() {
+  return browserBuild && !dataset.benchmark ? 'Browser model' : 'Python model';
+}
 const palette = ['#57e3c0', '#ae99ff', '#ffbe70', '#70b4ff', '#fc87ad', '#9ed576'];
 const labels = {p95_latency_ms:'P95 latency', request_count:'Requests', error_rate:'Error rate', cpu_pct:'CPU utilization'};
 const icons = {
@@ -162,7 +166,7 @@ function incidentRow(item) {
     <span class="copy"><b>${item.service}</b><small>${subtitle}</small></span>
     ${page === 'incidents' ? `<span class="when">${item.id} · ${utc(item.start)} UTC</span>` : ''}
     <span class="score" title="Severity out of 100" aria-label="Severity ${item.severity} out of 100">${item.severity}</span>
-    <span class="arrow" aria-hidden="true">›</span></button>`;
+    </button>`;
 }
 
 function renderList() {
@@ -191,6 +195,7 @@ function showIncident(item) {
 }
 
 function renderModel() {
+  el('engine').textContent = engineName();
   el('thresholds').innerHTML = services.map(s =>
     `<tr><td><span class="statname">${nameTag(s.service)}</span></td><td>${s.baseline_windows}</td><td>${s.score_threshold}</td>
       <td>${s.windows}</td><td>${pct(s.anomaly_rate)}</td></tr>`
@@ -207,7 +212,7 @@ function renderModel() {
 }
 
 function downloadReport() {
-  const lines = ['# TraceMind incident report','',source + ' | ' + (service || 'All services'),
+  const lines = ['# TraceMind incident report','',source + ' | ' + engineName() + ' | ' + (service || 'All services'),
     el('range').textContent, '', `${number(points.length)} windows | ${flags(points)} flagged | ${incidents.length} incident candidates`,
     '', '## Service breakdown','', '| Service | Requests | Error rate | Peak P95 | Flagged |', '| --- | ---: | ---: | ---: | ---: |'];
   for (const s of services) {
@@ -246,6 +251,25 @@ async function loadDemo() {
     el(el('upload').open ? 'error' : 'status').textContent = 'Could not load data. ' + err.message;
   }
 }
+// The web build keeps both datasets in memory and runs fitting off the UI thread.
+function analyzeLocally(baseline, observed, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) return reject(Error('Canceled.'));
+    const worker = new Worker('./static/forest-worker.js');
+    const cancel = () => finish({error: 'Canceled.'});
+    function finish({result, error}) {
+      signal.removeEventListener('abort', cancel);
+      worker.terminate();
+      if (error) reject(Error(error));
+      else resolve(result);
+    }
+    signal.addEventListener('abort', cancel, {once:true});
+    worker.onmessage = event => finish(event.data);
+    worker.onerror = () => finish({error:'Could not start the analysis worker. Try refreshing this page.'});
+    worker.postMessage({baseline, observed});
+  });
+}
+
 let activeUpload;
 el('upload').addEventListener('close', () => activeUpload?.abort());
 el('importForm').onsubmit = async event => {
@@ -260,7 +284,9 @@ el('importForm').onsubmit = async event => {
     const files = [el('baseline').files[0],el('observed').files[0]];
     if (files.some(file => file.size > 4100000)) throw Error('File exceeds 4.1 MB.');
     const [baseline_csv, observed_csv] = await Promise.all(files.map(f => f.text()));
-    const result = await request('/api/analyze', {
+    const result = browserBuild
+      ? await analyzeLocally(baseline_csv, observed_csv, controller.signal)
+      : await request('/api/analyze', {
       method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({baseline_csv,observed_csv})
     });
     if (el('upload').open) {
@@ -282,7 +308,7 @@ document.addEventListener('click', event => {
   const data = button.dataset;
   if (data.page) navigate(data.page);
   if (data.inc) showIncident(incidents.find(i => i.id === data.inc));
-  if (data.service) {el('service').value = data.service; navigate('overview');}
+  if (data.service) {el('service').value = data.service; navigate('overview'); window.scrollTo(0,0);}
   if ('close' in data) button.closest('dialog').close();
 });
 el('load').onclick = () => {el('error').textContent = ''; el('upload').showModal();};
@@ -294,11 +320,11 @@ el('focusService').onclick = () => {
   window.scrollTo(0,0);
 };
 el('service').onchange = () => navigate(page);
-el('view').onclick = () => navigate('incidents');
+el('view').onclick = () => {navigate('incidents'); window.scrollTo(0,0);};
 el('sort').onchange = () => {pageIndex = 0; renderList();};
 el('prev').onclick = () => {pageIndex--; renderList();};
 el('next').onclick = () => {pageIndex++; renderList();};
-el('reset').onclick = loadDemo;
+el('reset').onclick = () => {activeUpload?.abort(); el('importForm').reset(); loadDemo();};
 el('export').onclick = downloadReport;
-if (snapshot) { el('load').hidden = true; el('docs').hidden = true; }
+if (snapshot && !browserBuild) { el('load').hidden = true; el('docs').hidden = true; }
 loadDemo();

@@ -56,7 +56,7 @@ function drawMetric(canvas, points, colors, metric, hoverTime = null) {
   const interval = niceInterval((maximum || 1) / 4);
   const ticks = Array.from({length:5}, (_, i) => i * interval);
   const scale = n => (n >= 10000 ? compact(n) : Number(n.toPrecision(4))) + suffix;
-  ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+  ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
   const left = Math.max(...ticks.map(v => ctx.measureText(scale(v)).width)) + 17;
   const right = w - 15, bottom = h - 30, top = 14;
   const minTime = points[0].time, maxTime = points.at(-1).time;

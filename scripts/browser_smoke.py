@@ -1,4 +1,4 @@
-"""Optional browser checks for the local API and the standalone export."""
+"""Optional end-to-end checks for the local API, browser build and offline demo."""
 from contextlib import contextmanager
 from pathlib import Path
 import socket
@@ -8,16 +8,18 @@ from time import monotonic, sleep
 from playwright.sync_api import Page, expect, sync_playwright
 import uvicorn
 
+from fastapi.staticfiles import StaticFiles
+from scripts.build_web import build
 from tracemind.api import app
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 @contextmanager
-def local_api():
+def local_api(application=app):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
-        server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
+        server = uvicorn.Server(uvicorn.Config(application, log_level="error"))
         thread = Thread(target=server.run, kwargs={"sockets": [sock]}, daemon=True)
         thread.start()
         try:
@@ -78,11 +80,17 @@ def check_dashboard(page: Page, url: str):
 
 
 if __name__ == "__main__":
-    with local_api() as url, sync_playwright() as pw:
+    build(ROOT / "dist")
+    web = StaticFiles(directory=ROOT / "dist", html=True)
+    with local_api() as url, local_api(web) as static_url, sync_playwright() as pw:
         browser = pw.chromium.launch()
-        for location in (url, (ROOT / "TraceMind-Demo.html").as_uri()):
+        for location in (url, static_url, (ROOT / "TraceMind-Demo.html").as_uri()):
             tab = browser.new_page()
+            posted = []
+            tab.on("request", lambda req: posted.append(req.url) if req.method == "POST" else None)
             check_dashboard(tab, location)
+            if location == static_url:
+                assert not posted, "The static dashboard must keep CSV files in the browser"
             tab.close()
         browser.close()
-        print("Dashboard and standalone report checks passed.")
+        print("Local API, hosted dashboard and offline report checks passed.")

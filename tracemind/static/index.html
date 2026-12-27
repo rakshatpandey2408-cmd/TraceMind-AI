@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>TraceMind · Incident intelligence</title>
-  <link rel="icon" href="data:,">
+  <title>TraceMind AI · Service overview</title>
+  <meta name="description" content="Investigate service anomalies in traffic, latency, errors and CPU usage. Compare baseline metrics and export an incident report.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230c1420'/%3E%3Cpath d='M6 16v6m6-11v14m6-19v24m6-18v12m6-9v5' stroke='%2359e4c0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -49,7 +50,7 @@
             <div id="plot"><canvas id="chart" role="img" aria-label="Service metrics over time"></canvas><div id="tooltip" hidden></div></div>
           </article>
           <article class="queue">
-            <div class="panel-heading"><h2>Top incidents</h2><button id="view" class="link">View all →</button></div>
+            <div class="panel-heading"><h2>Top incidents</h2><button id="view" class="link">View all</button></div>
             <div id="top"></div>
           </article>
         </div>
@@ -77,7 +78,7 @@
       </section>
       <section id="model" hidden>
         <article>
-          <div class="panel-heading"><h2>Isolation Forest</h2></div>
+          <div class="panel-heading"><h2>Isolation Forest</h2><span id="engine"></span></div>
           <div class="explain">
             <div><h3>Learn a baseline</h3><p>Each service gets its own forest of 100 trees. Training uses earlier healthy windows of requests, error rate, P95 latency and CPU utilization.</p></div>
             <div><h3>Flag unusual windows</h3><p>Points isolated in fewer splits tend to score lower. A score below the 2.5th percentile of that service’s training scores triggers a flag. The observed flag rate can vary.</p></div>
@@ -88,7 +89,7 @@
         </article>
         <article id="evaluation" hidden></article>
       </section>
-      <footer><span id="foot"></span><a href="/docs" id="docs" target="_blank" rel="noopener">API docs ↗</a></footer>
+      <footer><span id="foot"></span><a href="/docs" id="docs" target="_blank" rel="noopener">API docs</a></footer>
     </div>
   </main>
   <dialog id="detail" aria-labelledby="incidentTitle">
@@ -99,7 +100,7 @@
     <form id="importForm">
       <h2 id="importTitle">Analyze CSV files</h2>
       <p>Use at least 40 earlier healthy windows per service. Each CSV can hold up to 10,000 rows and 2 million characters.</p>
-      <div class="samples"><a href="/api/demo-data?dataset=baseline" download>Baseline sample ↓</a><a href="/api/demo-data?dataset=observed" download>Observed sample ↓</a></div>
+      <div class="samples"><a href="/api/demo-data?dataset=baseline" download>Baseline sample</a><a href="/api/demo-data?dataset=observed" download>Observed sample</a></div>
       <label>Healthy baseline<input id="baseline" type="file" accept=".csv,text/csv" required></label>
       <label>Observed windows<input id="observed" type="file" accept=".csv,text/csv" required></label>
       <p id="error" role="alert"></p>

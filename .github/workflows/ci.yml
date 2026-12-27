@@ -29,5 +29,6 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements-dev.txt playwright
       - run: python -m playwright install --with-deps chromium
+      - run: node --test tests/forest.test.cjs
       - run: python -m scripts.build_demo
       - run: python -m scripts.browser_smoke

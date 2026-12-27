@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>TraceMind · Incident intelligence</title>
-  <link rel="icon" href="data:,">
+  <title>TraceMind AI · Service overview</title>
+  <meta name="description" content="Investigate service anomalies in traffic, latency, errors and CPU usage. Compare baseline metrics and export an incident report.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%230c1420'/%3E%3Cpath d='M6 16v6m6-11v14m6-19v24m6-18v12m6-9v5' stroke='%2359e4c0' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
   <style>*{box-sizing:border-box}
 :root{--bg:#090f19;--panel:#101a28;--edge:#233143;--dim:#98a9bf;--fg:#f0f5fb;--mint:#59e4c0;--rose:#ff858d;--blue:#76b3ff;--amber:#ffbe70;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
@@ -166,6 +167,53 @@ input::file-selector-button{background:#21324b;color:var(--fg);border:0;border-r
 @media(min-width:901px) and (max-width:1110px){
  .card canvas{position:static;width:100%;height:28px;display:block;margin-top:9px}
 }
+/* Reading sizes and a compact layout for the web and local dashboard. */
+body{font-size:1rem}
+button,select,.link,.small select,.card .caption,.service-btn,table,th,.detailmeta,
+input[type=file],.hint,.samples,#legend,.key,#range,#source,.tools button,.tools select,.subtle{font-size:.875rem}
+.card small,.score,.copy small,.evidence small,#tooltip,.when,footer,#engine{font-size:.8125rem}
+#engine{color:var(--dim)}
+#chartPanel{min-width:0}
+.card small{display:block}
+.incident .type{flex-shrink:0}
+#detail .actions{justify-content:space-between}
+#source{white-space:nowrap}
+#legend span{overflow-wrap:anywhere}
+@media(min-width:901px) and (max-width:1150px){
+  .top{gap:24px}.source{gap:18px}
+  .card small{font-size:.75rem}
+}
+@media(max-width:900px){
+  .source{gap:14px}
+  .top{gap:20px}
+  .card canvas{position:static;display:block;width:100%;height:30px;margin-top:6px}
+}
+@media(max-width:835px){
+  .top{height:auto;flex-wrap:wrap;gap:5px 10px;padding-top:15px}
+  nav{order:3;width:100%;height:46px;gap:28px}
+}
+@media(max-width:530px){
+  #source{display:none} .copy small,.card small,.key,#legend{font-size:.75rem}
+  .card .caption{font-size:.8125rem;gap:5px}
+  .card .caption svg{width:15px;flex-shrink:0}
+  .primary{padding:0 10px}
+  #cards{align-items:stretch}
+  .card{display:flex;flex-direction:column}
+  .card small{margin-bottom:auto}
+  .card strong{font-size:1.375rem}
+  .tools button,.tools select,.subtle,.small select{font-size:.8125rem}
+  .panel-heading{gap:7px}
+  #legend{column-gap:12px}
+  #range{font-size:.8125rem}
+  .key{gap:6px}
+  footer{flex-wrap:wrap}
+  #foot{max-width:100%}
+}
+@media(max-width:370px){
+  .card .caption svg{display:none}
+  .tools button svg{display:none}
+  .panel-heading{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -209,7 +257,7 @@ input::file-selector-button{background:#21324b;color:var(--fg);border:0;border-r
             <div id="plot"><canvas id="chart" role="img" aria-label="Service metrics over time"></canvas><div id="tooltip" hidden></div></div>
           </article>
           <article class="queue">
-            <div class="panel-heading"><h2>Top incidents</h2><button id="view" class="link">View all →</button></div>
+            <div class="panel-heading"><h2>Top incidents</h2><button id="view" class="link">View all</button></div>
             <div id="top"></div>
           </article>
         </div>
@@ -237,7 +285,7 @@ input::file-selector-button{background:#21324b;color:var(--fg);border:0;border-r
       </section>
       <section id="model" hidden>
         <article>
-          <div class="panel-heading"><h2>Isolation Forest</h2></div>
+          <div class="panel-heading"><h2>Isolation Forest</h2><span id="engine"></span></div>
           <div class="explain">
             <div><h3>Learn a baseline</h3><p>Each service gets its own forest of 100 trees. Training uses earlier healthy windows of requests, error rate, P95 latency and CPU utilization.</p></div>
             <div><h3>Flag unusual windows</h3><p>Points isolated in fewer splits tend to score lower. A score below the 2.5th percentile of that service’s training scores triggers a flag. The observed flag rate can vary.</p></div>
@@ -248,7 +296,7 @@ input::file-selector-button{background:#21324b;color:var(--fg);border:0;border-r
         </article>
         <article id="evaluation" hidden></article>
       </section>
-      <footer><span id="foot"></span><a href="/docs" id="docs" target="_blank" rel="noopener">API docs ↗</a></footer>
+      <footer><span id="foot"></span><a href="/docs" id="docs" target="_blank" rel="noopener">API docs</a></footer>
     </div>
   </main>
   <dialog id="detail" aria-labelledby="incidentTitle">
@@ -259,7 +307,7 @@ input::file-selector-button{background:#21324b;color:var(--fg);border:0;border-r
     <form id="importForm">
       <h2 id="importTitle">Analyze CSV files</h2>
       <p>Use at least 40 earlier healthy windows per service. Each CSV can hold up to 10,000 rows and 2 million characters.</p>
-      <div class="samples"><a href="/api/demo-data?dataset=baseline" download>Baseline sample ↓</a><a href="/api/demo-data?dataset=observed" download>Observed sample ↓</a></div>
+      <div class="samples"><a href="/api/demo-data?dataset=baseline" download>Baseline sample</a><a href="/api/demo-data?dataset=observed" download>Observed sample</a></div>
       <label>Healthy baseline<input id="baseline" type="file" accept=".csv,text/csv" required></label>
       <label>Observed windows<input id="observed" type="file" accept=".csv,text/csv" required></label>
       <p id="error" role="alert"></p>
@@ -325,7 +373,7 @@ function drawMetric(canvas, points, colors, metric, hoverTime = null) {
   const interval = niceInterval((maximum || 1) / 4);
   const ticks = Array.from({length:5}, (_, i) => i * interval);
   const scale = n => (n >= 10000 ? compact(n) : Number(n.toPrecision(4))) + suffix;
-  ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+  ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
   const left = Math.max(...ticks.map(v => ctx.measureText(scale(v)).width)) + 17;
   const right = w - 15, bottom = h - 30, top = 14;
   const minTime = points[0].time, maxTime = points.at(-1).time;
@@ -402,6 +450,10 @@ function drawMetric(canvas, points, colors, metric, hoverTime = null) {
   <script>'use strict';
 const el = id => document.getElementById(id);
 const snapshot = JSON.parse(el('snapshot').textContent);
+const browserBuild = el('snapshot').dataset.mode === 'browser';
+function engineName() {
+  return browserBuild && !dataset.benchmark ? 'Browser model' : 'Python model';
+}
 const palette = ['#57e3c0', '#ae99ff', '#ffbe70', '#70b4ff', '#fc87ad', '#9ed576'];
 const labels = {p95_latency_ms:'P95 latency', request_count:'Requests', error_rate:'Error rate', cpu_pct:'CPU utilization'};
 const icons = {
@@ -563,7 +615,7 @@ function incidentRow(item) {
     <span class="copy"><b>${item.service}</b><small>${subtitle}</small></span>
     ${page === 'incidents' ? `<span class="when">${item.id} · ${utc(item.start)} UTC</span>` : ''}
     <span class="score" title="Severity out of 100" aria-label="Severity ${item.severity} out of 100">${item.severity}</span>
-    <span class="arrow" aria-hidden="true">›</span></button>`;
+    </button>`;
 }
 
 function renderList() {
@@ -592,6 +644,7 @@ function showIncident(item) {
 }
 
 function renderModel() {
+  el('engine').textContent = engineName();
   el('thresholds').innerHTML = services.map(s =>
     `<tr><td><span class="statname">${nameTag(s.service)}</span></td><td>${s.baseline_windows}</td><td>${s.score_threshold}</td>
       <td>${s.windows}</td><td>${pct(s.anomaly_rate)}</td></tr>`
@@ -608,7 +661,7 @@ function renderModel() {
 }
 
 function downloadReport() {
-  const lines = ['# TraceMind incident report','',source + ' | ' + (service || 'All services'),
+  const lines = ['# TraceMind incident report','',source + ' | ' + engineName() + ' | ' + (service || 'All services'),
     el('range').textContent, '', `${number(points.length)} windows | ${flags(points)} flagged | ${incidents.length} incident candidates`,
     '', '## Service breakdown','', '| Service | Requests | Error rate | Peak P95 | Flagged |', '| --- | ---: | ---: | ---: | ---: |'];
   for (const s of services) {
@@ -647,6 +700,25 @@ async function loadDemo() {
     el(el('upload').open ? 'error' : 'status').textContent = 'Could not load data. ' + err.message;
   }
 }
+// The web build keeps both datasets in memory and runs fitting off the UI thread.
+function analyzeLocally(baseline, observed, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) return reject(Error('Canceled.'));
+    const worker = new Worker('./static/forest-worker.js');
+    const cancel = () => finish({error: 'Canceled.'});
+    function finish({result, error}) {
+      signal.removeEventListener('abort', cancel);
+      worker.terminate();
+      if (error) reject(Error(error));
+      else resolve(result);
+    }
+    signal.addEventListener('abort', cancel, {once:true});
+    worker.onmessage = event => finish(event.data);
+    worker.onerror = () => finish({error:'Could not start the analysis worker. Try refreshing this page.'});
+    worker.postMessage({baseline, observed});
+  });
+}
+
 let activeUpload;
 el('upload').addEventListener('close', () => activeUpload?.abort());
 el('importForm').onsubmit = async event => {
@@ -661,7 +733,9 @@ el('importForm').onsubmit = async event => {
     const files = [el('baseline').files[0],el('observed').files[0]];
     if (files.some(file => file.size > 4100000)) throw Error('File exceeds 4.1 MB.');
     const [baseline_csv, observed_csv] = await Promise.all(files.map(f => f.text()));
-    const result = await request('/api/analyze', {
+    const result = browserBuild
+      ? await analyzeLocally(baseline_csv, observed_csv, controller.signal)
+      : await request('/api/analyze', {
       method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({baseline_csv,observed_csv})
     });
     if (el('upload').open) {
@@ -683,7 +757,7 @@ document.addEventListener('click', event => {
   const data = button.dataset;
   if (data.page) navigate(data.page);
   if (data.inc) showIncident(incidents.find(i => i.id === data.inc));
-  if (data.service) {el('service').value = data.service; navigate('overview');}
+  if (data.service) {el('service').value = data.service; navigate('overview'); window.scrollTo(0,0);}
   if ('close' in data) button.closest('dialog').close();
 });
 el('load').onclick = () => {el('error').textContent = ''; el('upload').showModal();};
@@ -695,13 +769,13 @@ el('focusService').onclick = () => {
   window.scrollTo(0,0);
 };
 el('service').onchange = () => navigate(page);
-el('view').onclick = () => navigate('incidents');
+el('view').onclick = () => {navigate('incidents'); window.scrollTo(0,0);};
 el('sort').onchange = () => {pageIndex = 0; renderList();};
 el('prev').onclick = () => {pageIndex--; renderList();};
 el('next').onclick = () => {pageIndex++; renderList();};
-el('reset').onclick = loadDemo;
+el('reset').onclick = () => {activeUpload?.abort(); el('importForm').reset(); loadDemo();};
 el('export').onclick = downloadReport;
-if (snapshot) { el('load').hidden = true; el('docs').hidden = true; }
+if (snapshot && !browserBuild) { el('load').hidden = true; el('docs').hidden = true; }
 loadDemo();
 </script>
 </body>

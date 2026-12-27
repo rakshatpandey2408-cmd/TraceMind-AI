@@ -158,3 +158,50 @@ input::file-selector-button{background:#21324b;color:var(--fg);border:0;border-r
 @media(min-width:901px) and (max-width:1110px){
  .card canvas{position:static;width:100%;height:28px;display:block;margin-top:9px}
 }
+/* Reading sizes and a compact layout for the web and local dashboard. */
+body{font-size:1rem}
+button,select,.link,.small select,.card .caption,.service-btn,table,th,.detailmeta,
+input[type=file],.hint,.samples,#legend,.key,#range,#source,.tools button,.tools select,.subtle{font-size:.875rem}
+.card small,.score,.copy small,.evidence small,#tooltip,.when,footer,#engine{font-size:.8125rem}
+#engine{color:var(--dim)}
+#chartPanel{min-width:0}
+.card small{display:block}
+.incident .type{flex-shrink:0}
+#detail .actions{justify-content:space-between}
+#source{white-space:nowrap}
+#legend span{overflow-wrap:anywhere}
+@media(min-width:901px) and (max-width:1150px){
+  .top{gap:24px}.source{gap:18px}
+  .card small{font-size:.75rem}
+}
+@media(max-width:900px){
+  .source{gap:14px}
+  .top{gap:20px}
+  .card canvas{position:static;display:block;width:100%;height:30px;margin-top:6px}
+}
+@media(max-width:835px){
+  .top{height:auto;flex-wrap:wrap;gap:5px 10px;padding-top:15px}
+  nav{order:3;width:100%;height:46px;gap:28px}
+}
+@media(max-width:530px){
+  #source{display:none} .copy small,.card small,.key,#legend{font-size:.75rem}
+  .card .caption{font-size:.8125rem;gap:5px}
+  .card .caption svg{width:15px;flex-shrink:0}
+  .primary{padding:0 10px}
+  #cards{align-items:stretch}
+  .card{display:flex;flex-direction:column}
+  .card small{margin-bottom:auto}
+  .card strong{font-size:1.375rem}
+  .tools button,.tools select,.subtle,.small select{font-size:.8125rem}
+  .panel-heading{gap:7px}
+  #legend{column-gap:12px}
+  #range{font-size:.8125rem}
+  .key{gap:6px}
+  footer{flex-wrap:wrap}
+  #foot{max-width:100%}
+}
+@media(max-width:370px){
+  .card .caption svg{display:none}
+  .tools button svg{display:none}
+  .panel-heading{flex-wrap:wrap}
+}

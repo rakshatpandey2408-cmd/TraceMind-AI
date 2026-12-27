@@ -1,17 +1,25 @@
 # TraceMind
 
+**[Open the live dashboard](https://tracemind-ai.thankfulcider128.chatgpt.site)** · [Engineering walkthrough](docs/engineering.md) · [Evaluation results](docs/evaluation.json)
+
 **Which service needs investigation, and what changed?** TraceMind learns a baseline for each service, flags unusual metric combinations, and groups related windows into incident candidates. Each candidate shows the two largest metric deviations at its peak and a suggested investigation.
 
-The included demo runs on synthetic telemetry from four services. The local app supports custom CSV data. The model runs on a CPU and requires no API key.
+The demo uses synthetic telemetry from four services. You can also analyze your own CSVs in the browser or run the Python API locally. No API key is needed.
 
 ## Explore in a minute
 
-Download and open [TraceMind-Demo.html](TraceMind-Demo.html) in a browser. This interactive snapshot contains precomputed results. To analyze new files, run the Python app below.
+[Open TraceMind](https://tracemind-ai.thankfulcider128.chatgpt.site) or download [TraceMind-Demo.html](TraceMind-Demo.html) for an offline snapshot of the Python results.
 
 1. Select **search-service** and **P95 latency**. Look at the rise around 12:00 UTC.
 2. Open the highest-ranked incident for that service. Compare the peak with its baseline median.
 3. Choose **All services** and open **Model** to see the confusion counts for this synthetic run.
 4. Choose **Export report** to save a Markdown summary of the current service selection.
+
+## How the hosted version works
+
+The public site opens with the same scikit-learn results as the offline demo. Select **Import CSV** to download a pair of sample files or analyze your own. A JavaScript Web Worker trains an Isolation Forest in your browser and keeps both files on your device. The Python API runs separately on your machine.
+
+Both implementations use 100 trees per service and a 2.5th-percentile cutoff. Their random split generators differ. On the bundled files the Python demo flags 35 windows and the browser model flags 39. The evaluation table below reports the Python results. Select **Model** to check which engine produced your current results.
 
 ## Run locally
 
@@ -125,7 +133,14 @@ python -m scripts.generate_data
 python -m scripts.build_demo
 ```
 
-The last two commands regenerate the bundled sample files and the offline demo. The optional browser checks require Chromium.
+The last two commands regenerate the bundled sample files and the offline demo. To rebuild the hosted dashboard locally and serve it at [localhost:8080](http://localhost:8080), run these commands from the project root.
+
+```bash
+python -m scripts.build_web
+python -m http.server 8080 --bind 127.0.0.1 --directory dist
+```
+
+Run the browser model tests with `node --test tests/forest.test.cjs` using Node 22 or newer. The optional browser checks require Chromium.
 
 ```bash
 python -m pip install playwright
@@ -137,6 +152,6 @@ The GitHub Actions workflow runs Python tests on 3.11 and 3.12 and a separate Ch
 
 ## Scope
 
-This is a local, batch-analysis project. Imports are processed in memory and the app does not save uploaded CSVs. The exported report includes service names and metrics. Use data you have permission to analyze, and keep private data out of Git. The application has no user authentication, tenant isolation or production rate limiting. Keep it bound to localhost.
+TraceMind analyzes batches of telemetry. The hosted version analyzes files on the visitor’s device. The local Python API processes uploads in memory. The exported report includes service names and metrics. Use data you have permission to analyze, and keep private data out of Git. The Python API has no user authentication, tenant isolation or production rate limiting. Keep that server bound to localhost.
 
 The detector identifies unusual patterns. A flagged service can be a downstream symptom. Verify possible causes with traces, logs and recent changes before taking action.
