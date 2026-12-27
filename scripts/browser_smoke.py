@@ -72,7 +72,7 @@ def check_dashboard(page: Page, url: str):
         page.click("[data-page=model]")
         expect(page.locator("#evaluation")).to_be_hidden()
         page.click("#load")
-        page.click("#reset")
+        page.get_by_role("button", name="Load demo").click()
         expect(page.locator("#source")).to_have_text("Synthetic demo")
     else:
         expect(page.locator("#load")).to_be_hidden()

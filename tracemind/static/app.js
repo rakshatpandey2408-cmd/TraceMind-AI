@@ -324,7 +324,7 @@ el('view').onclick = () => {navigate('incidents'); window.scrollTo(0,0);};
 el('sort').onchange = () => {pageIndex = 0; renderList();};
 el('prev').onclick = () => {pageIndex--; renderList();};
 el('next').onclick = () => {pageIndex++; renderList();};
-el('reset').onclick = () => {activeUpload?.abort(); el('importForm').reset(); loadDemo();};
+el('loadDemoButton').onclick = () => {activeUpload?.abort(); el('importForm').reset(); loadDemo();};
 el('export').onclick = downloadReport;
 if (snapshot && !browserBuild) { el('load').hidden = true; el('docs').hidden = true; }
 loadDemo();
