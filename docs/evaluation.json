@@ -1,0 +1,173 @@
+{
+  "dataset": "Synthetic service telemetry",
+  "runs": [
+    {
+      "seed": 91,
+      "scenario": "sustained only",
+      "all_flags": {
+        "windows": 320,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "confusion_matrix": {
+          "true_negative": 285,
+          "false_positive": 7,
+          "false_negative": 0,
+          "true_positive": 28
+        }
+      },
+      "at_least_two_windows": {
+        "windows": 320,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": {
+          "true_negative": 292,
+          "false_positive": 0,
+          "false_negative": 0,
+          "true_positive": 28
+        }
+      }
+    },
+    {
+      "seed": 123,
+      "scenario": "sustained only",
+      "all_flags": {
+        "windows": 320,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.8889,
+        "confusion_matrix": {
+          "true_negative": 285,
+          "false_positive": 7,
+          "false_negative": 0,
+          "true_positive": 28
+        }
+      },
+      "at_least_two_windows": {
+        "windows": 320,
+        "precision": 0.9333,
+        "recall": 1.0,
+        "f1": 0.9655,
+        "confusion_matrix": {
+          "true_negative": 290,
+          "false_positive": 2,
+          "false_negative": 0,
+          "true_positive": 28
+        }
+      }
+    },
+    {
+      "seed": 2026,
+      "scenario": "sustained only",
+      "all_flags": {
+        "windows": 320,
+        "precision": 0.7179,
+        "recall": 1.0,
+        "f1": 0.8358,
+        "confusion_matrix": {
+          "true_negative": 281,
+          "false_positive": 11,
+          "false_negative": 0,
+          "true_positive": 28
+        }
+      },
+      "at_least_two_windows": {
+        "windows": 320,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "confusion_matrix": {
+          "true_negative": 292,
+          "false_positive": 0,
+          "false_negative": 0,
+          "true_positive": 28
+        }
+      }
+    },
+    {
+      "seed": 91,
+      "scenario": "sustained + single-window spikes",
+      "all_flags": {
+        "windows": 320,
+        "precision": 0.8158,
+        "recall": 1.0,
+        "f1": 0.8986,
+        "confusion_matrix": {
+          "true_negative": 282,
+          "false_positive": 7,
+          "false_negative": 0,
+          "true_positive": 31
+        }
+      },
+      "at_least_two_windows": {
+        "windows": 320,
+        "precision": 1.0,
+        "recall": 0.9032,
+        "f1": 0.9492,
+        "confusion_matrix": {
+          "true_negative": 289,
+          "false_positive": 0,
+          "false_negative": 3,
+          "true_positive": 28
+        }
+      }
+    },
+    {
+      "seed": 123,
+      "scenario": "sustained + single-window spikes",
+      "all_flags": {
+        "windows": 320,
+        "precision": 0.8158,
+        "recall": 1.0,
+        "f1": 0.8986,
+        "confusion_matrix": {
+          "true_negative": 282,
+          "false_positive": 7,
+          "false_negative": 0,
+          "true_positive": 31
+        }
+      },
+      "at_least_two_windows": {
+        "windows": 320,
+        "precision": 0.9333,
+        "recall": 0.9032,
+        "f1": 0.918,
+        "confusion_matrix": {
+          "true_negative": 287,
+          "false_positive": 2,
+          "false_negative": 3,
+          "true_positive": 28
+        }
+      }
+    },
+    {
+      "seed": 2026,
+      "scenario": "sustained + single-window spikes",
+      "all_flags": {
+        "windows": 320,
+        "precision": 0.7381,
+        "recall": 1.0,
+        "f1": 0.8493,
+        "confusion_matrix": {
+          "true_negative": 278,
+          "false_positive": 11,
+          "false_negative": 0,
+          "true_positive": 31
+        }
+      },
+      "at_least_two_windows": {
+        "windows": 320,
+        "precision": 1.0,
+        "recall": 0.9032,
+        "f1": 0.9492,
+        "confusion_matrix": {
+          "true_negative": 289,
+          "false_positive": 0,
+          "false_negative": 3,
+          "true_positive": 28
+        }
+      }
+    }
+  ]
+}

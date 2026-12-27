@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TraceMind · Incident intelligence</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>TraceMind</div>
+      <nav aria-label="Workspace">
+        <button data-page="overview" aria-current="page">Overview</button>
+        <button data-page="incidents">Incidents</button>
+        <button data-page="model">Model</button>
+      </nav>
+      <div class="source"><span id="source">Synthetic demo</span>
+        <button id="load" class="subtle" data-icon="upload">Import CSV</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="status" role="status">Analyzing service telemetry…</div>
+    <div id="workspace" hidden>
+      <div class="heading">
+        <div><h1 id="title">Service overview</h1><div id="range"></div></div>
+        <div class="tools">
+          <label class="select"><select id="service" aria-label="Filter by service"></select></label>
+          <button class="primary" id="export" data-icon="download">Export report</button>
+        </div>
+      </div>
+      <section id="overview">
+        <div id="cards"></div>
+        <div class="split">
+          <article id="chartPanel">
+            <div class="panel-heading">
+              <h2>Service metrics</h2>
+              <label class="select small"><select id="metric" aria-label="Chart metric">
+                <option value="p95_latency_ms">P95 latency</option>
+                <option value="request_count">Requests</option>
+                <option value="error_rate">Error rate</option>
+                <option value="cpu_pct">CPU utilization</option>
+              </select></label>
+            </div>
+            <div id="legend"></div>
+            <div id="plot"><canvas id="chart" role="img" aria-label="Service metrics over time"></canvas><div id="tooltip" hidden></div></div>
+          </article>
+          <article class="queue">
+            <div class="panel-heading"><h2>Top incidents</h2><button id="view" class="link">View all →</button></div>
+            <div id="top"></div>
+          </article>
+        </div>
+        <article class="health">
+          <div class="panel-heading">
+            <h2>Service health</h2>
+            <div class="key"><span><i></i>Normal</span><span><i></i>Flagged</span></div>
+          </div>
+          <div class="scroll">
+            <table><thead><tr><th>Service</th><th>Window history</th><th>Requests</th><th>Error rate</th><th>Peak P95</th><th>Flagged</th></tr></thead>
+              <tbody id="services"></tbody></table>
+          </div>
+        </article>
+      </section>
+      <section id="incidents" hidden>
+        <article>
+          <div class="panel-heading"><h2 id="incidentCount">Incident candidates</h2>
+            <label class="select small"><select id="sort" aria-label="Sort incidents">
+              <option value="severity">Highest severity</option><option value="time">Latest first</option>
+            </select></label>
+          </div>
+          <div id="all"></div>
+          <div class="pagination" hidden><button id="prev">Previous</button><span id="pg"></span><button id="next">Next</button></div>
+        </article>
+      </section>
+      <section id="model" hidden>
+        <article>
+          <div class="panel-heading"><h2>Isolation Forest</h2></div>
+          <div class="explain">
+            <div><h3>Learn a baseline</h3><p>Each service gets its own forest of 100 trees. Training uses earlier healthy windows of requests, error rate, P95 latency and CPU utilization.</p></div>
+            <div><h3>Flag unusual windows</h3><p>Points isolated in fewer splits tend to score lower. A score below the 2.5th percentile of that service’s training scores triggers a flag. The observed flag rate can vary.</p></div>
+            <div><h3>Group and inspect</h3><p>A normal window or a gap over 15 minutes ends a group. Severity combines the score margin and metric deviations. The evidence points to symptoms. Confirm causes with logs and traces.</p></div>
+          </div>
+          <div class="scroll"><table><thead><tr><th>Service</th><th>Training windows</th><th>Score cutoff</th><th>Observed windows</th><th>Flag rate</th></tr></thead>
+            <tbody id="thresholds"></tbody></table></div>
+        </article>
+        <article id="evaluation" hidden></article>
+      </section>
+      <footer><span id="foot"></span><a href="/docs" id="docs" target="_blank" rel="noopener">API docs ↗</a></footer>
+    </div>
+  </main>
+  <dialog id="detail" aria-labelledby="incidentTitle">
+    <div id="detailContent"></div>
+    <div class="actions"><button data-close>Close</button><button id="focusService" class="primary">Inspect service</button></div>
+  </dialog>
+  <dialog id="upload" aria-labelledby="importTitle">
+    <form id="importForm">
+      <h2 id="importTitle">Analyze CSV files</h2>
+      <p>Use at least 40 earlier healthy windows per service. Each CSV can hold up to 10,000 rows and 2 million characters.</p>
+      <div class="samples"><a href="/api/demo-data?dataset=baseline" download>Baseline sample ↓</a><a href="/api/demo-data?dataset=observed" download>Observed sample ↓</a></div>
+      <label>Healthy baseline<input id="baseline" type="file" accept=".csv,text/csv" required></label>
+      <label>Observed windows<input id="observed" type="file" accept=".csv,text/csv" required></label>
+      <p id="error" role="alert"></p>
+      <div class="actions"><button id="reset" type="button">Load demo</button><button type="button" data-close>Cancel</button><button class="primary" id="run">Analyze</button></div>
+    </form>
+  </dialog>
+  <script id="snapshot" type="application/json">null</script>
+  <script src="/static/charts.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

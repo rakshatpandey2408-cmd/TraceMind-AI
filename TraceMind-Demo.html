@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>TraceMind · Incident intelligence</title>
+  <link rel="icon" href="data:,">
+  <style>*{box-sizing:border-box}
+:root{--bg:#090f19;--panel:#101a28;--edge:#233143;--dim:#98a9bf;--fg:#f0f5fb;--mint:#59e4c0;--rose:#ff858d;--blue:#76b3ff;--amber:#ffbe70;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button,input,select{font:inherit;color:inherit}
+button,select,.select{cursor:pointer}
+button,select{background:#142031;border:1px solid #2c3b50;border-radius:8px;padding:0 15px;font-size:13px;font-weight:550;height:38px;transition:background .15s,color .15s}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}
+button:hover,select:hover{background:#1c2d42}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,select:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+a,.link{color:var(--mint);text-decoration:none}
+a:hover,.link:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;line-height:1.28;font-weight:620;letter-spacing:-1.15px}
+h2{font-size:17px;letter-spacing:-.38px;font-weight:610}
+h3{font-size:15px;letter-spacing:-.18px}
+p{color:var(--dim);line-height:1.65;overflow-wrap:anywhere}
+.wrap{width:min(1296px,92%);margin:auto}
+header{border-bottom:1px solid var(--edge);background:#0c1420}
+.top,.brand,.source,nav,.heading,.tools,.panel-heading,.key,.key span,#legend,.actions,.samples,footer,.pagination{display:flex;align-items:center}
+.top{height:70px;gap:54px}
+.brand{font-size:21px;font-weight:700;letter-spacing:-.8px;gap:10px}
+.mark{display:flex;align-items:center;gap:3px;width:32px;justify-content:center;transform:skewX(-10deg)}
+.mark i{width:4px;height:10px;background:var(--mint);border-radius:3px}
+.mark i:nth-child(2){height:23px}
+.mark i:nth-child(3){height:31px}
+.mark i:nth-child(4){height:18px}
+.mark i:last-child{height:7px}
+nav{height:100%;gap:30px}
+nav button,nav button:hover,.link,.link:hover,.service-btn,.service-btn:hover{padding:0;background:transparent;border:0;border-radius:0}
+nav button{color:var(--dim);height:100%;font-size:14px;position:relative}
+nav button[aria-current],nav button:hover{color:var(--fg)}
+nav button[aria-current]:after{content:"";position:absolute;bottom:-1px;background:var(--mint);height:2px;left:0;right:0}
+.source{margin-left:auto;gap:22px}
+#source,#range,footer{color:var(--dim);font-size:13px}
+#source{display:flex;align-items:center;gap:9px}
+#source:before{content:"";height:7px;width:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #59e4c014}
+.subtle{height:35px;background:transparent}
+.heading,.panel-heading,footer{justify-content:space-between;gap:12px}
+.heading{margin:32px 0 24px}
+#range{margin-top:6px}
+.tools{gap:12px}
+.primary{background:var(--mint);color:#06201b;font-weight:650;border-color:transparent}
+.primary:hover{background:#83f3d7}
+.select{position:relative;display:inline-flex;min-width:0}
+select{appearance:none;padding-right:36px;width:100%;max-width:240px;text-overflow:ellipsis}
+.select:after{position:absolute;content:"";pointer-events:none;width:6px;height:6px;right:15px;top:calc(50% - 6px);border-right:1.5px solid #bbccdf;border-bottom:1.5px solid #bbccdf;transform:rotate(45deg)}
+.small select{height:33px;font-size:12px;padding-left:12px}
+#cards,.split,.explain{display:grid;gap:18px}
+#cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+article,.card,dialog{background:var(--panel);border:1px solid var(--edge);border-radius:14px;overflow:hidden;min-width:0}
+.card{padding:18px 21px 17px;position:relative}
+.card .caption{display:flex;align-items:center;gap:9px;font-weight:500;color:#bdcadb;font-size:13px}
+.card strong{letter-spacing:-1.05px;font-size:30px;font-weight:600;display:block;line-height:1.25;margin:12px 0 3px}
+.card small{color:var(--dim);font-size:12px}
+.card canvas{position:absolute;right:6%;width:34%;height:43px;bottom:22px}
+.split{grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);margin:18px 0}
+.panel-heading{padding:19px 22px;min-height:67px}
+#chartPanel{display:flex;flex-direction:column}
+#chartPanel .panel-heading{padding-bottom:12px}
+#legend,.key{gap:17px;font-size:12px;color:#b6c6d9;flex-wrap:wrap}
+#legend{padding:2px 22px 0;gap:8px 18px}
+#legend span,.service-btn,.statname{display:inline-flex;align-items:center;gap:7px;overflow-wrap:anywhere;white-space:normal;text-align:left;max-width:100%}
+#legend i,.service-btn i,.statname i,.key i{width:8px;height:8px;display:inline-block;background:var(--line);border-radius:50%;flex:none}
+#plot{position:relative;margin:12px 14px 13px 12px;min-height:242px;flex:1}
+#chart{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:pan-y}
+#tooltip{position:absolute;pointer-events:none;padding:12px 14px;font:12px/1.8 var(--mono);border:1px solid #35485f;background:#0b1420f7;box-shadow:0 8px 32px #0006;border-radius:10px;max-width:min(300px,94%);overflow-wrap:anywhere;z-index:2}
+#tooltip div{display:flex;justify-content:space-between;gap:10px}
+.queue{display:flex;flex-direction:column}
+.queue .panel-heading{padding-block:14px}
+.link{height:auto;font-size:13px}
+.incident{height:auto;background:transparent;border:none;border-top:1px solid var(--edge);border-radius:0;padding:15px 22px;justify-content:flex-start;text-align:left;gap:12px;width:100%;min-height:75px;font-weight:400}
+.incident .copy{flex:1;min-width:0;display:grid;gap:4px}
+.copy b,.copy small{overflow:hidden;text-overflow:ellipsis}
+.copy b{font-size:14px;font-weight:550}
+.copy small{font-size:12px;color:var(--dim)}
+.incident .arrow{font-size:20px;color:var(--dim);font-weight:300}
+.incident .type{width:34px;height:34px;color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,transparent);border-radius:9px;display:grid;place-items:center}
+.score{font:600 12px var(--mono);color:var(--tone);padding:4px 8px;border-radius:6px;border:1px solid color-mix(in srgb,var(--tone) 22%,transparent);background:color-mix(in srgb,var(--tone) 8%,transparent)}
+.when{color:var(--dim);font:12px var(--mono);margin-right:22px}
+.key span{gap:7px}
+.key i{background:#338d82;border-radius:2px}
+.key span+span i{background:var(--rose)}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;white-space:nowrap}
+td,th{border-top:1px solid var(--edge);padding:15px 22px}
+th{font-size:12px;font-weight:500;color:var(--dim);background:#0d1623;padding-block:11px}
+td:first-child,th:first-child{text-align:left;width:19%}
+td:first-child{white-space:normal;max-width:260px;overflow-wrap:anywhere}
+.health td:nth-child(2),.health th:nth-child(2){text-align:left;width:34%}
+td{color:#dce6f2}
+.service-btn{height:auto;font-size:13px;gap:10px}
+.service-btn:hover{color:var(--mint)}
+.timeline{display:flex;gap:2px;min-width:150px;align-items:center}
+.timeline b{flex:1;height:20px;background:#338d82;border-radius:2px;min-width:1px}
+.timeline .flag{background:var(--rose)}
+.explain{grid-template-columns:repeat(3,1fr);padding:0 22px 24px;gap:30px}
+.explain h3{margin-bottom:6px;color:var(--mint)}
+#evaluation{margin-top:20px;padding:22px}
+#evaluation p{margin-top:8px}
+footer{margin:22px 0 32px;font-size:12px}
+footer a{color:var(--dim)}
+dialog{width:min(510px,94vw);color:var(--fg);padding:26px;max-height:90dvh;overflow:auto;box-shadow:0 20px 80px #0007}
+dialog::backdrop{background:#030914ab;backdrop-filter:blur(5px)}
+dialog h2{font-size:22px;overflow-wrap:anywhere;letter-spacing:-.6px;line-height:1.35}
+dialog p{margin:12px 0}
+dialog label{font-weight:550;display:block;margin:16px 0}
+input[type=file]{width:100%;display:block;border-radius:8px;border:1px dashed #425672;padding:14px;margin-top:6px;font-size:13px;font-weight:400;color:#bbcadc}
+input::file-selector-button{background:#21324b;color:var(--fg);border:0;border-radius:5px;padding:7px 10px;margin-right:10px;cursor:pointer}
+.actions,.samples,.pagination{gap:12px;flex-wrap:wrap}
+.actions{justify-content:flex-end;margin-top:20px}
+#reset{margin-right:auto}
+#error,.error{color:var(--rose)}
+.samples{font-size:13px;gap:20px}
+.detailmeta{color:var(--mint);font:13px var(--mono);margin-bottom:12px}
+.evidence{padding:14px 0;border-top:1px solid var(--edge);display:grid;grid-template-columns:1fr auto;gap:4px 16px}
+.evidence small{color:var(--dim);font-size:12px}
+.evidence b{text-align:right;font-weight:550}
+.hint{padding:14px 16px;border-radius:8px;background:#162438;color:#d4dfef;font-size:13px;line-height:1.6}
+.hint strong{display:block;color:var(--mint)}
+#status,.empty{padding:42px 22px;color:var(--dim);text-align:center}
+.pagination{padding:20px;justify-content:center;border-top:1px solid var(--edge)}
+@media(max-width:1100px){
+ .wrap{width:94%}.top{gap:30px}.card{padding:16px}.card canvas{height:35px;width:29%;bottom:18px}
+ .card strong{font-size:26px}.incident{padding-inline:16px;gap:10px}
+ td,th{padding-inline:16px}.split,#cards{gap:14px}
+}
+@media(max-width:900px){
+ .split{grid-template-columns:1fr}.top{gap:24px}nav{gap:18px}.source{gap:14px}
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card canvas{width:38%;height:42px}
+ .explain{grid-template-columns:1fr;gap:16px}h1{font-size:26px}
+ .heading{align-items:flex-start;flex-direction:column;margin:24px 0 18px}
+ .card strong{margin-top:7px}.wrap{width:92%}
+}
+@media(max-width:740px){
+ .top{height:auto;flex-wrap:wrap;gap:6px 10px;padding-top:14px}nav{order:3;width:100%;height:46px;gap:26px}
+ .brand{font-size:19px;gap:6px}#source{font-size:11px}.subtle{font-size:12px;padding:0 10px}
+ .when{display:none}.tools{width:100%;justify-content:space-between;gap:8px}
+ .tools button,.tools select{font-size:12px}.tools button{padding:0 12px}
+ .heading{gap:17px}#range{font-size:12px}.card{padding:13px 14px}.card strong{font-size:23px}
+ .card .caption{font-size:12px;gap:6px}.card canvas{position:static;display:block;width:100%;height:28px;margin:9px 0 0}
+ .card small{font-size:11px}.panel-heading{padding:15px 16px}#legend{padding:2px 16px;gap:6px 12px}
+ .key{gap:10px;font-size:11px}h2{font-size:16px}#cards,.split{gap:11px}.split{margin:11px 0}
+ #plot{margin:10px 7px;min-height:210px}#reset{margin-right:0}.actions button{padding:0 11px}
+ dialog{padding:20px}.incident{padding-inline:13px}.incident .type{width:30px;height:30px}
+ .pagination button{padding:0 10px}#foot{max-width:70%}
+}
+@media(max-width:490px){
+ #source{display:none}.source #source:only-child{display:flex}.source:has(#load[hidden]) #source{display:flex}
+ .small select{max-width:140px}.card{padding:12px}.card strong{font-size:22px}
+ .brand{font-size:18px}#cards{gap:9px}
+}
+/* Keep labels clear of the in-card series at intermediate widths. */
+@media(min-width:741px){
+ .card canvas{bottom:38px;height:33px;width:29%;right:5%}
+}
+@media(min-width:901px) and (max-width:1110px){
+ .card canvas{position:static;width:100%;height:28px;display:block;margin-top:9px}
+}
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>TraceMind</div>
+      <nav aria-label="Workspace">
+        <button data-page="overview" aria-current="page">Overview</button>
+        <button data-page="incidents">Incidents</button>
+        <button data-page="model">Model</button>
+      </nav>
+      <div class="source"><span id="source">Synthetic demo</span>
+        <button id="load" class="subtle" data-icon="upload">Import CSV</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="status" role="status">Analyzing service telemetry…</div>
+    <div id="workspace" hidden>
+      <div class="heading">
+        <div><h1 id="title">Service overview</h1><div id="range"></div></div>
+        <div class="tools">
+          <label class="select"><select id="service" aria-label="Filter by service"></select></label>
+          <button class="primary" id="export" data-icon="download">Export report</button>
+        </div>
+      </div>
+      <section id="overview">
+        <div id="cards"></div>
+        <div class="split">
+          <article id="chartPanel">
+            <div class="panel-heading">
+              <h2>Service metrics</h2>
+              <label class="select small"><select id="metric" aria-label="Chart metric">
+                <option value="p95_latency_ms">P95 latency</option>
+                <option value="request_count">Requests</option>
+                <option value="error_rate">Error rate</option>
+                <option value="cpu_pct">CPU utilization</option>
+              </select></label>
+            </div>
+            <div id="legend"></div>
+            <div id="plot"><canvas id="chart" role="img" aria-label="Service metrics over time"></canvas><div id="tooltip" hidden></div></div>
+          </article>
+          <article class="queue">
+            <div class="panel-heading"><h2>Top incidents</h2><button id="view" class="link">View all →</button></div>
+            <div id="top"></div>
+          </article>
+        </div>
+        <article class="health">
+          <div class="panel-heading">
+            <h2>Service health</h2>
+            <div class="key"><span><i></i>Normal</span><span><i></i>Flagged</span></div>
+          </div>
+          <div class="scroll">
+            <table><thead><tr><th>Service</th><th>Window history</th><th>Requests</th><th>Error rate</th><th>Peak P95</th><th>Flagged</th></tr></thead>
+              <tbody id="services"></tbody></table>
+          </div>
+        </article>
+      </section>
+      <section id="incidents" hidden>
+        <article>
+          <div class="panel-heading"><h2 id="incidentCount">Incident candidates</h2>
+            <label class="select small"><select id="sort" aria-label="Sort incidents">
+              <option value="severity">Highest severity</option><option value="time">Latest first</option>
+            </select></label>
+          </div>
+          <div id="all"></div>
+          <div class="pagination" hidden><button id="prev">Previous</button><span id="pg"></span><button id="next">Next</button></div>
+        </article>
+      </section>
+      <section id="model" hidden>
+        <article>
+          <div class="panel-heading"><h2>Isolation Forest</h2></div>
+          <div class="explain">
+            <div><h3>Learn a baseline</h3><p>Each service gets its own forest of 100 trees. Training uses earlier healthy windows of requests, error rate, P95 latency and CPU utilization.</p></div>
+            <div><h3>Flag unusual windows</h3><p>Points isolated in fewer splits tend to score lower. A score below the 2.5th percentile of that service’s training scores triggers a flag. The observed flag rate can vary.</p></div>
+            <div><h3>Group and inspect</h3><p>A normal window or a gap over 15 minutes ends a group. Severity combines the score margin and metric deviations. The evidence points to symptoms. Confirm causes with logs and traces.</p></div>
+          </div>
+          <div class="scroll"><table><thead><tr><th>Service</th><th>Training windows</th><th>Score cutoff</th><th>Observed windows</th><th>Flag rate</th></tr></thead>
+            <tbody id="thresholds"></tbody></table></div>
+        </article>
+        <article id="evaluation" hidden></article>
+      </section>
+      <footer><span id="foot"></span><a href="/docs" id="docs" target="_blank" rel="noopener">API docs ↗</a></footer>
+    </div>
+  </main>
+  <dialog id="detail" aria-labelledby="incidentTitle">
+    <div id="detailContent"></div>
+    <div class="actions"><button data-close>Close</button><button id="focusService" class="primary">Inspect service</button></div>
+  </dialog>
+  <dialog id="upload" aria-labelledby="importTitle">
+    <form id="importForm">
+      <h2 id="importTitle">Analyze CSV files</h2>
+      <p>Use at least 40 earlier healthy windows per service. Each CSV can hold up to 10,000 rows and 2 million characters.</p>
+      <div class="samples"><a href="/api/demo-data?dataset=baseline" download>Baseline sample ↓</a><a href="/api/demo-data?dataset=observed" download>Observed sample ↓</a></div>
+      <label>Healthy baseline<input id="baseline" type="file" accept=".csv,text/csv" required></label>
+      <label>Observed windows<input id="observed" type="file" accept=".csv,text/csv" required></label>
+      <p id="error" role="alert"></p>
+      <div class="actions"><button id="reset" type="button">Load demo</button><button type="button" data-close>Cancel</button><button class="primary" id="run">Analyze</button></div>
+    </form>
+  </dialog>
+  <script id="snapshot" type="application/json">{"summary":{"services":4,"windows":320,"anomalies":35,"incidents":10,"anomaly_rate":0.1094},"services":[{"service":"api-gateway","windows":80,"anomalies":12,"anomaly_rate":0.15,"baseline_windows":160,"score_threshold":-0.58376},{"service":"auth-service","windows":80,"anomalies":10,"anomaly_rate":0.125,"baseline_windows":160,"score_threshold":-0.58214},{"service":"order-service","windows":80,"anomalies":1,"anomaly_rate":0.0125,"baseline_windows":160,"score_threshold":-0.58199},{"service":"search-service","windows":80,"anomalies":12,"anomaly_rate":0.15,"baseline_windows":160,"score_threshold":-0.57143}],"incidents":[{"service":"auth-service","start":"2026-01-01T12:23:00Z","end":"2026-01-01T12:30:00Z","windows":8,"severity":100,"peak_timestamp":"2026-01-01T12:25:00Z","evidence":[{"metric":"error_rate","label":"Error rate","value":0.25806,"baseline_median":0.007905,"deviation":101.03,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":232.48,"baseline_median":74.51,"deviation":35.46,"direction":"above"}],"summary":"Error rate was above its healthy baseline at the peak.","next_step":"Inspect error logs, recent changes and dependency health.","id":"INC-001"},{"service":"api-gateway","start":"2026-01-01T12:38:00Z","end":"2026-01-01T12:46:00Z","windows":9,"severity":100,"peak_timestamp":"2026-01-01T12:38:00Z","evidence":[{"metric":"request_count","label":"Request volume","value":2715.0,"baseline_median":842.0,"deviation":47.67,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":306.23,"baseline_median":109.39,"deviation":38.65,"direction":"above"}],"summary":"Request volume was above its healthy baseline at the peak.","next_step":"Inspect traffic changes, throttling and recent releases.","id":"INC-002"},{"service":"search-service","start":"2026-01-01T12:00:00Z","end":"2026-01-01T12:10:00Z","windows":11,"severity":98,"peak_timestamp":"2026-01-01T12:00:00Z","evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":683.55,"baseline_median":149.43,"deviation":62.76,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.13742,"baseline_median":0.01484,"deviation":51.67,"direction":"above"}],"summary":"P95 latency was above its healthy baseline at the peak.","next_step":"Inspect traces, slow queries and upstream latency.","id":"INC-003"},{"service":"search-service","start":"2026-01-01T11:56:00Z","end":"2026-01-01T11:56:00Z","windows":1,"severity":64,"peak_timestamp":"2026-01-01T11:56:00Z","evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":128.89,"baseline_median":149.43,"deviation":-2.41,"direction":"below"},{"metric":"cpu_pct","label":"CPU utilization","value":37.45,"baseline_median":42.905,"deviation":-1.66,"direction":"below"}],"summary":"P95 latency was below its healthy baseline at the peak.","next_step":"Inspect traces, slow queries and upstream latency.","id":"INC-004"},{"service":"auth-service","start":"2026-01-01T11:56:00Z","end":"2026-01-01T11:56:00Z","windows":1,"severity":61,"peak_timestamp":"2026-01-01T11:56:00Z","evidence":[{"metric":"error_rate","label":"Error rate","value":0.00147,"baseline_median":0.007905,"deviation":-2.6,"direction":"below"},{"metric":"request_count","label":"Request volume","value":385.0,"baseline_median":422.0,"deviation":-2.08,"direction":"below"}],"summary":"Error rate was below its healthy baseline at the peak.","next_step":"Inspect error logs, recent changes and dependency health.","id":"INC-005"},{"service":"api-gateway","start":"2026-01-01T12:28:00Z","end":"2026-01-01T12:28:00Z","windows":1,"severity":61,"peak_timestamp":"2026-01-01T12:28:00Z","evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":124.3,"baseline_median":109.39,"deviation":2.93,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":40.01,"baseline_median":35.855,"deviation":1.84,"direction":"above"}],"summary":"P95 latency was above its healthy baseline at the peak.","next_step":"Inspect traces, slow queries and upstream latency.","id":"INC-006"},{"service":"api-gateway","start":"2026-01-01T12:48:00Z","end":"2026-01-01T12:48:00Z","windows":1,"severity":59,"peak_timestamp":"2026-01-01T12:48:00Z","evidence":[{"metric":"request_count","label":"Request volume","value":963.0,"baseline_median":842.0,"deviation":3.08,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":30.1,"baseline_median":35.855,"deviation":-2.55,"direction":"below"}],"summary":"Request volume was above its healthy baseline at the peak.","next_step":"Inspect traffic changes, throttling and recent releases.","id":"INC-007"},{"service":"api-gateway","start":"2026-01-01T12:09:00Z","end":"2026-01-01T12:09:00Z","windows":1,"severity":57,"peak_timestamp":"2026-01-01T12:09:00Z","evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":93.83,"baseline_median":109.39,"deviation":-3.06,"direction":"below"},{"metric":"error_rate","label":"Error rate","value":0.01606,"baseline_median":0.01187,"deviation":1.81,"direction":"above"}],"summary":"P95 latency was below its healthy baseline at the peak.","next_step":"Inspect traces, slow queries and upstream latency.","id":"INC-008"},{"service":"auth-service","start":"2026-01-01T12:54:00Z","end":"2026-01-01T12:54:00Z","windows":1,"severity":57,"peak_timestamp":"2026-01-01T12:54:00Z","evidence":[{"metric":"cpu_pct","label":"CPU utilization","value":37.55,"baseline_median":28.075,"deviation":2.59,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":81.32,"baseline_median":74.51,"deviation":1.53,"direction":"above"}],"summary":"CPU utilization was above its healthy baseline at the peak.","next_step":"Inspect resource saturation, workload changes and scaling.","id":"INC-009"},{"service":"order-service","start":"2026-01-01T12:59:00Z","end":"2026-01-01T12:59:00Z","windows":1,"severity":56,"peak_timestamp":"2026-01-01T12:59:00Z","evidence":[{"metric":"cpu_pct","label":"CPU utilization","value":38.45,"baseline_median":32.305,"deviation":2.3,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.01496,"baseline_median":0.00958,"deviation":2.09,"direction":"above"}],"summary":"CPU utilization was above its healthy baseline at the peak.","next_step":"Inspect resource saturation, workload changes and scaling.","id":"INC-010"}],"points":[{"timestamp":"2026-01-01T11:41:00Z","service":"api-gateway","anomaly":false,"score":-0.39378,"severity":0,"metrics":{"request_count":875.0,"error_rate":0.01038,"p95_latency_ms":106.26,"cpu_pct":35.88},"evidence":[]},{"timestamp":"2026-01-01T11:41:00Z","service":"auth-service","anomaly":false,"score":-0.48601,"severity":0,"metrics":{"request_count":438.0,"error_rate":0.00561,"p95_latency_ms":78.51,"cpu_pct":32.89},"evidence":[]},{"timestamp":"2026-01-01T11:41:00Z","service":"order-service","anomaly":false,"score":-0.412,"severity":0,"metrics":{"request_count":281.0,"error_rate":0.00977,"p95_latency_ms":119.31,"cpu_pct":29.77},"evidence":[]},{"timestamp":"2026-01-01T11:41:00Z","service":"search-service","anomaly":false,"score":-0.50252,"severity":0,"metrics":{"request_count":633.0,"error_rate":0.01046,"p95_latency_ms":139.49,"cpu_pct":40.33},"evidence":[]},{"timestamp":"2026-01-01T11:42:00Z","service":"api-gateway","anomaly":false,"score":-0.3962,"severity":0,"metrics":{"request_count":871.0,"error_rate":0.01384,"p95_latency_ms":108.23,"cpu_pct":36.39},"evidence":[]},{"timestamp":"2026-01-01T11:42:00Z","service":"auth-service","anomaly":false,"score":-0.48036,"severity":0,"metrics":{"request_count":455.0,"error_rate":0.00654,"p95_latency_ms":73.83,"cpu_pct":29.73},"evidence":[]},{"timestamp":"2026-01-01T11:42:00Z","service":"order-service","anomaly":false,"score":-0.45435,"severity":0,"metrics":{"request_count":309.0,"error_rate":0.00743,"p95_latency_ms":119.92,"cpu_pct":30.49},"evidence":[]},{"timestamp":"2026-01-01T11:42:00Z","service":"search-service","anomaly":false,"score":-0.49182,"severity":0,"metrics":{"request_count":562.0,"error_rate":0.01628,"p95_latency_ms":159.51,"cpu_pct":42.18},"evidence":[]},{"timestamp":"2026-01-01T11:43:00Z","service":"api-gateway","anomaly":false,"score":-0.40229,"severity":0,"metrics":{"request_count":867.0,"error_rate":0.01333,"p95_latency_ms":108.97,"cpu_pct":38.04},"evidence":[]},{"timestamp":"2026-01-01T11:43:00Z","service":"auth-service","anomaly":false,"score":-0.41815,"severity":0,"metrics":{"request_count":428.0,"error_rate":0.01002,"p95_latency_ms":73.93,"cpu_pct":32.24},"evidence":[]},{"timestamp":"2026-01-01T11:43:00Z","service":"order-service","anomaly":false,"score":-0.45847,"severity":0,"metrics":{"request_count":291.0,"error_rate":0.01365,"p95_latency_ms":116.72,"cpu_pct":32.62},"evidence":[]},{"timestamp":"2026-01-01T11:43:00Z","service":"search-service","anomaly":false,"score":-0.40925,"severity":0,"metrics":{"request_count":611.0,"error_rate":0.01655,"p95_latency_ms":145.88,"cpu_pct":46.04},"evidence":[]},{"timestamp":"2026-01-01T11:44:00Z","service":"api-gateway","anomaly":false,"score":-0.53072,"severity":0,"metrics":{"request_count":905.0,"error_rate":0.01306,"p95_latency_ms":111.19,"cpu_pct":41.35},"evidence":[]},{"timestamp":"2026-01-01T11:44:00Z","service":"auth-service","anomaly":false,"score":-0.4869,"severity":0,"metrics":{"request_count":431.0,"error_rate":0.0121,"p95_latency_ms":68.25,"cpu_pct":28.73},"evidence":[]},{"timestamp":"2026-01-01T11:44:00Z","service":"order-service","anomaly":false,"score":-0.42578,"severity":0,"metrics":{"request_count":274.0,"error_rate":0.00834,"p95_latency_ms":120.49,"cpu_pct":34.11},"evidence":[]},{"timestamp":"2026-01-01T11:44:00Z","service":"search-service","anomaly":false,"score":-0.41276,"severity":0,"metrics":{"request_count":630.0,"error_rate":0.01615,"p95_latency_ms":158.29,"cpu_pct":42.92},"evidence":[]},{"timestamp":"2026-01-01T11:45:00Z","service":"api-gateway","anomaly":false,"score":-0.50769,"severity":0,"metrics":{"request_count":895.0,"error_rate":0.0111,"p95_latency_ms":117.33,"cpu_pct":32.22},"evidence":[]},{"timestamp":"2026-01-01T11:45:00Z","service":"auth-service","anomaly":false,"score":-0.47257,"severity":0,"metrics":{"request_count":437.0,"error_rate":0.00862,"p95_latency_ms":69.73,"cpu_pct":23.56},"evidence":[]},{"timestamp":"2026-01-01T11:45:00Z","service":"order-service","anomaly":false,"score":-0.49049,"severity":0,"metrics":{"request_count":309.0,"error_rate":0.00891,"p95_latency_ms":119.85,"cpu_pct":36.35},"evidence":[]},{"timestamp":"2026-01-01T11:45:00Z","service":"search-service","anomaly":false,"score":-0.39557,"severity":0,"metrics":{"request_count":593.0,"error_rate":0.01333,"p95_latency_ms":150.29,"cpu_pct":41.97},"evidence":[]},{"timestamp":"2026-01-01T11:46:00Z","service":"api-gateway","anomaly":false,"score":-0.47147,"severity":0,"metrics":{"request_count":869.0,"error_rate":0.01201,"p95_latency_ms":115.13,"cpu_pct":30.66},"evidence":[]},{"timestamp":"2026-01-01T11:46:00Z","service":"auth-service","anomaly":false,"score":-0.41616,"severity":0,"metrics":{"request_count":421.0,"error_rate":0.00821,"p95_latency_ms":79.29,"cpu_pct":25.13},"evidence":[]},{"timestamp":"2026-01-01T11:46:00Z","service":"order-service","anomaly":false,"score":-0.47469,"severity":0,"metrics":{"request_count":293.0,"error_rate":0.00577,"p95_latency_ms":130.01,"cpu_pct":36.04},"evidence":[]},{"timestamp":"2026-01-01T11:46:00Z","service":"search-service","anomaly":false,"score":-0.39419,"severity":0,"metrics":{"request_count":583.0,"error_rate":0.01491,"p95_latency_ms":148.67,"cpu_pct":42.79},"evidence":[]},{"timestamp":"2026-01-01T11:47:00Z","service":"api-gateway","anomaly":false,"score":-0.46358,"severity":0,"metrics":{"request_count":822.0,"error_rate":0.01343,"p95_latency_ms":117.26,"cpu_pct":39.09},"evidence":[]},{"timestamp":"2026-01-01T11:47:00Z","service":"auth-service","anomaly":false,"score":-0.39983,"severity":0,"metrics":{"request_count":434.0,"error_rate":0.0061,"p95_latency_ms":74.16,"cpu_pct":24.76},"evidence":[]},{"timestamp":"2026-01-01T11:47:00Z","service":"order-service","anomaly":false,"score":-0.43933,"severity":0,"metrics":{"request_count":289.0,"error_rate":0.00639,"p95_latency_ms":117.14,"cpu_pct":34.74},"evidence":[]},{"timestamp":"2026-01-01T11:47:00Z","service":"search-service","anomaly":false,"score":-0.49104,"severity":0,"metrics":{"request_count":599.0,"error_rate":0.01533,"p95_latency_ms":136.73,"cpu_pct":39.54},"evidence":[]},{"timestamp":"2026-01-01T11:48:00Z","service":"api-gateway","anomaly":false,"score":-0.4627,"severity":0,"metrics":{"request_count":825.0,"error_rate":0.01114,"p95_latency_ms":99.42,"cpu_pct":36.89},"evidence":[]},{"timestamp":"2026-01-01T11:48:00Z","service":"auth-service","anomaly":false,"score":-0.45968,"severity":0,"metrics":{"request_count":430.0,"error_rate":0.0046,"p95_latency_ms":78.82,"cpu_pct":24.2},"evidence":[]},{"timestamp":"2026-01-01T11:48:00Z","service":"order-service","anomaly":false,"score":-0.40527,"severity":0,"metrics":{"request_count":285.0,"error_rate":0.01263,"p95_latency_ms":124.38,"cpu_pct":31.99},"evidence":[]},{"timestamp":"2026-01-01T11:48:00Z","service":"search-service","anomaly":false,"score":-0.42404,"severity":0,"metrics":{"request_count":576.0,"error_rate":0.01479,"p95_latency_ms":157.93,"cpu_pct":41.41},"evidence":[]},{"timestamp":"2026-01-01T11:49:00Z","service":"api-gateway","anomaly":false,"score":-0.42558,"severity":0,"metrics":{"request_count":816.0,"error_rate":0.01245,"p95_latency_ms":107.28,"cpu_pct":32.5},"evidence":[]},{"timestamp":"2026-01-01T11:49:00Z","service":"auth-service","anomaly":false,"score":-0.41132,"severity":0,"metrics":{"request_count":431.0,"error_rate":0.00817,"p95_latency_ms":70.11,"cpu_pct":30.06},"evidence":[]},{"timestamp":"2026-01-01T11:49:00Z","service":"order-service","anomaly":false,"score":-0.5512,"severity":0,"metrics":{"request_count":288.0,"error_rate":0.01035,"p95_latency_ms":134.97,"cpu_pct":39.2},"evidence":[]},{"timestamp":"2026-01-01T11:49:00Z","service":"search-service","anomaly":false,"score":-0.39339,"severity":0,"metrics":{"request_count":604.0,"error_rate":0.0165,"p95_latency_ms":148.66,"cpu_pct":42.81},"evidence":[]},{"timestamp":"2026-01-01T11:50:00Z","service":"api-gateway","anomaly":false,"score":-0.56821,"severity":0,"metrics":{"request_count":960.0,"error_rate":0.01263,"p95_latency_ms":115.47,"cpu_pct":33.59},"evidence":[]},{"timestamp":"2026-01-01T11:50:00Z","service":"auth-service","anomaly":false,"score":-0.40531,"severity":0,"metrics":{"request_count":413.0,"error_rate":0.00567,"p95_latency_ms":73.04,"cpu_pct":28.85},"evidence":[]},{"timestamp":"2026-01-01T11:50:00Z","service":"order-service","anomaly":false,"score":-0.44485,"severity":0,"metrics":{"request_count":305.0,"error_rate":0.00971,"p95_latency_ms":130.7,"cpu_pct":28.73},"evidence":[]},{"timestamp":"2026-01-01T11:50:00Z","service":"search-service","anomaly":false,"score":-0.40179,"severity":0,"metrics":{"request_count":631.0,"error_rate":0.0151,"p95_latency_ms":142.22,"cpu_pct":42.23},"evidence":[]},{"timestamp":"2026-01-01T11:51:00Z","service":"api-gateway","anomaly":false,"score":-0.37616,"severity":0,"metrics":{"request_count":858.0,"error_rate":0.01259,"p95_latency_ms":108.65,"cpu_pct":35.27},"evidence":[]},{"timestamp":"2026-01-01T11:51:00Z","service":"auth-service","anomaly":false,"score":-0.47856,"severity":0,"metrics":{"request_count":421.0,"error_rate":0.00659,"p95_latency_ms":83.18,"cpu_pct":24.68},"evidence":[]},{"timestamp":"2026-01-01T11:51:00Z","service":"order-service","anomaly":false,"score":-0.44147,"severity":0,"metrics":{"request_count":304.0,"error_rate":0.01017,"p95_latency_ms":131.77,"cpu_pct":29.25},"evidence":[]},{"timestamp":"2026-01-01T11:51:00Z","service":"search-service","anomaly":false,"score":-0.41593,"severity":0,"metrics":{"request_count":584.0,"error_rate":0.0172,"p95_latency_ms":152.39,"cpu_pct":41.02},"evidence":[]},{"timestamp":"2026-01-01T11:52:00Z","service":"api-gateway","anomaly":false,"score":-0.43887,"severity":0,"metrics":{"request_count":886.0,"error_rate":0.0149,"p95_latency_ms":107.08,"cpu_pct":36.9},"evidence":[]},{"timestamp":"2026-01-01T11:52:00Z","service":"auth-service","anomaly":false,"score":-0.57116,"severity":0,"metrics":{"request_count":459.0,"error_rate":0.00979,"p95_latency_ms":80.25,"cpu_pct":33.34},"evidence":[]},{"timestamp":"2026-01-01T11:52:00Z","service":"order-service","anomaly":false,"score":-0.44667,"severity":0,"metrics":{"request_count":283.0,"error_rate":0.0145,"p95_latency_ms":129.98,"cpu_pct":32.66},"evidence":[]},{"timestamp":"2026-01-01T11:52:00Z","service":"search-service","anomaly":false,"score":-0.45485,"severity":0,"metrics":{"request_count":650.0,"error_rate":0.01711,"p95_latency_ms":145.25,"cpu_pct":42.06},"evidence":[]},{"timestamp":"2026-01-01T11:53:00Z","service":"api-gateway","anomaly":false,"score":-0.39148,"severity":0,"metrics":{"request_count":824.0,"error_rate":0.01165,"p95_latency_ms":109.68,"cpu_pct":34.54},"evidence":[]},{"timestamp":"2026-01-01T11:53:00Z","service":"auth-service","anomaly":false,"score":-0.39813,"severity":0,"metrics":{"request_count":408.0,"error_rate":0.00713,"p95_latency_ms":74.69,"cpu_pct":30.03},"evidence":[]},{"timestamp":"2026-01-01T11:53:00Z","service":"order-service","anomaly":false,"score":-0.42331,"severity":0,"metrics":{"request_count":274.0,"error_rate":0.01161,"p95_latency_ms":121.89,"cpu_pct":30.49},"evidence":[]},{"timestamp":"2026-01-01T11:53:00Z","service":"search-service","anomaly":false,"score":-0.43009,"severity":0,"metrics":{"request_count":597.0,"error_rate":0.01678,"p95_latency_ms":142.72,"cpu_pct":40.36},"evidence":[]},{"timestamp":"2026-01-01T11:54:00Z","service":"api-gateway","anomaly":false,"score":-0.48286,"severity":0,"metrics":{"request_count":842.0,"error_rate":0.01453,"p95_latency_ms":120.19,"cpu_pct":37.63},"evidence":[]},{"timestamp":"2026-01-01T11:54:00Z","service":"auth-service","anomaly":false,"score":-0.40857,"severity":0,"metrics":{"request_count":435.0,"error_rate":0.00951,"p95_latency_ms":77.56,"cpu_pct":29.72},"evidence":[]},{"timestamp":"2026-01-01T11:54:00Z","service":"order-service","anomaly":false,"score":-0.45011,"severity":0,"metrics":{"request_count":283.0,"error_rate":0.01108,"p95_latency_ms":127.25,"cpu_pct":36.56},"evidence":[]},{"timestamp":"2026-01-01T11:54:00Z","service":"search-service","anomaly":false,"score":-0.3917,"severity":0,"metrics":{"request_count":610.0,"error_rate":0.01697,"p95_latency_ms":145.93,"cpu_pct":43.08},"evidence":[]},{"timestamp":"2026-01-01T11:55:00Z","service":"api-gateway","anomaly":false,"score":-0.44438,"severity":0,"metrics":{"request_count":888.0,"error_rate":0.01135,"p95_latency_ms":116.57,"cpu_pct":36.7},"evidence":[]},{"timestamp":"2026-01-01T11:55:00Z","service":"auth-service","anomaly":false,"score":-0.41206,"severity":0,"metrics":{"request_count":410.0,"error_rate":0.00979,"p95_latency_ms":72.44,"cpu_pct":30.21},"evidence":[]},{"timestamp":"2026-01-01T11:55:00Z","service":"order-service","anomaly":false,"score":-0.41245,"severity":0,"metrics":{"request_count":275.0,"error_rate":0.00975,"p95_latency_ms":126.3,"cpu_pct":34.05},"evidence":[]},{"timestamp":"2026-01-01T11:55:00Z","service":"search-service","anomaly":false,"score":-0.45273,"severity":0,"metrics":{"request_count":628.0,"error_rate":0.01965,"p95_latency_ms":147.64,"cpu_pct":41.87},"evidence":[]},{"timestamp":"2026-01-01T11:56:00Z","service":"api-gateway","anomaly":false,"score":-0.49143,"severity":0,"metrics":{"request_count":817.0,"error_rate":0.01271,"p95_latency_ms":98.71,"cpu_pct":38.1},"evidence":[]},{"timestamp":"2026-01-01T11:56:00Z","service":"auth-service","anomaly":true,"score":-0.61551,"severity":61,"metrics":{"request_count":385.0,"error_rate":0.00147,"p95_latency_ms":67.34,"cpu_pct":29.94},"evidence":[{"metric":"error_rate","label":"Error rate","value":0.00147,"baseline_median":0.007905,"deviation":-2.6,"direction":"below"},{"metric":"request_count","label":"Request volume","value":385.0,"baseline_median":422.0,"deviation":-2.08,"direction":"below"},{"metric":"p95_latency_ms","label":"P95 latency","value":67.34,"baseline_median":74.51,"deviation":-1.61,"direction":"below"},{"metric":"cpu_pct","label":"CPU utilization","value":29.94,"baseline_median":28.075,"deviation":0.51,"direction":"above"}]},{"timestamp":"2026-01-01T11:56:00Z","service":"order-service","anomaly":false,"score":-0.45581,"severity":0,"metrics":{"request_count":284.0,"error_rate":0.00583,"p95_latency_ms":120.68,"cpu_pct":35.07},"evidence":[]},{"timestamp":"2026-01-01T11:56:00Z","service":"search-service","anomaly":true,"score":-0.62106,"severity":64,"metrics":{"request_count":646.0,"error_rate":0.01298,"p95_latency_ms":128.89,"cpu_pct":37.45},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":128.89,"baseline_median":149.43,"deviation":-2.41,"direction":"below"},{"metric":"cpu_pct","label":"CPU utilization","value":37.45,"baseline_median":42.905,"deviation":-1.66,"direction":"below"},{"metric":"request_count","label":"Request volume","value":646.0,"baseline_median":609.0,"deviation":1.39,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.01298,"baseline_median":0.01484,"deviation":-0.78,"direction":"below"}]},{"timestamp":"2026-01-01T11:57:00Z","service":"api-gateway","anomaly":false,"score":-0.53511,"severity":0,"metrics":{"request_count":913.0,"error_rate":0.01434,"p95_latency_ms":113.68,"cpu_pct":39.16},"evidence":[]},{"timestamp":"2026-01-01T11:57:00Z","service":"auth-service","anomaly":false,"score":-0.43896,"severity":0,"metrics":{"request_count":410.0,"error_rate":0.00585,"p95_latency_ms":72.56,"cpu_pct":32.31},"evidence":[]},{"timestamp":"2026-01-01T11:57:00Z","service":"order-service","anomaly":false,"score":-0.46771,"severity":0,"metrics":{"request_count":267.0,"error_rate":0.00852,"p95_latency_ms":122.55,"cpu_pct":29.63},"evidence":[]},{"timestamp":"2026-01-01T11:57:00Z","service":"search-service","anomaly":false,"score":-0.40376,"severity":0,"metrics":{"request_count":626.0,"error_rate":0.0129,"p95_latency_ms":152.91,"cpu_pct":44.6},"evidence":[]},{"timestamp":"2026-01-01T11:58:00Z","service":"api-gateway","anomaly":false,"score":-0.56031,"severity":0,"metrics":{"request_count":864.0,"error_rate":0.02084,"p95_latency_ms":101.92,"cpu_pct":35.3},"evidence":[]},{"timestamp":"2026-01-01T11:58:00Z","service":"auth-service","anomaly":false,"score":-0.43774,"severity":0,"metrics":{"request_count":433.0,"error_rate":0.00622,"p95_latency_ms":77.57,"cpu_pct":32.0},"evidence":[]},{"timestamp":"2026-01-01T11:58:00Z","service":"order-service","anomaly":false,"score":-0.41987,"severity":0,"metrics":{"request_count":288.0,"error_rate":0.01316,"p95_latency_ms":128.12,"cpu_pct":30.1},"evidence":[]},{"timestamp":"2026-01-01T11:58:00Z","service":"search-service","anomaly":false,"score":-0.44272,"severity":0,"metrics":{"request_count":567.0,"error_rate":0.0142,"p95_latency_ms":155.3,"cpu_pct":42.43},"evidence":[]},{"timestamp":"2026-01-01T11:59:00Z","service":"api-gateway","anomaly":false,"score":-0.43018,"severity":0,"metrics":{"request_count":893.0,"error_rate":0.01182,"p95_latency_ms":112.9,"cpu_pct":34.82},"evidence":[]},{"timestamp":"2026-01-01T11:59:00Z","service":"auth-service","anomaly":false,"score":-0.41087,"severity":0,"metrics":{"request_count":408.0,"error_rate":0.01011,"p95_latency_ms":77.19,"cpu_pct":29.46},"evidence":[]},{"timestamp":"2026-01-01T11:59:00Z","service":"order-service","anomaly":false,"score":-0.46505,"severity":0,"metrics":{"request_count":289.0,"error_rate":0.01232,"p95_latency_ms":112.65,"cpu_pct":32.63},"evidence":[]},{"timestamp":"2026-01-01T11:59:00Z","service":"search-service","anomaly":false,"score":-0.45691,"severity":0,"metrics":{"request_count":659.0,"error_rate":0.01607,"p95_latency_ms":147.07,"cpu_pct":41.32},"evidence":[]},{"timestamp":"2026-01-01T12:00:00Z","service":"api-gateway","anomaly":false,"score":-0.37905,"severity":0,"metrics":{"request_count":835.0,"error_rate":0.01244,"p95_latency_ms":110.79,"cpu_pct":36.12},"evidence":[]},{"timestamp":"2026-01-01T12:00:00Z","service":"auth-service","anomaly":false,"score":-0.45736,"severity":0,"metrics":{"request_count":398.0,"error_rate":0.00618,"p95_latency_ms":68.99,"cpu_pct":25.92},"evidence":[]},{"timestamp":"2026-01-01T12:00:00Z","service":"order-service","anomaly":false,"score":-0.40666,"severity":0,"metrics":{"request_count":286.0,"error_rate":0.00737,"p95_latency_ms":122.53,"cpu_pct":35.6},"evidence":[]},{"timestamp":"2026-01-01T12:00:00Z","service":"search-service","anomaly":true,"score":-0.67349,"severity":98,"metrics":{"request_count":584.0,"error_rate":0.13742,"p95_latency_ms":683.55,"cpu_pct":89.6},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":683.55,"baseline_median":149.43,"deviation":62.76,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.13742,"baseline_median":0.01484,"deviation":51.67,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":89.6,"baseline_median":42.905,"deviation":14.25,"direction":"above"},{"metric":"request_count","label":"Request volume","value":584.0,"baseline_median":609.0,"deviation":-0.94,"direction":"below"}]},{"timestamp":"2026-01-01T12:01:00Z","service":"api-gateway","anomaly":false,"score":-0.54005,"severity":0,"metrics":{"request_count":801.0,"error_rate":0.0118,"p95_latency_ms":96.21,"cpu_pct":35.59},"evidence":[]},{"timestamp":"2026-01-01T12:01:00Z","service":"auth-service","anomaly":false,"score":-0.48473,"severity":0,"metrics":{"request_count":418.0,"error_rate":0.01181,"p95_latency_ms":72.28,"cpu_pct":24.02},"evidence":[]},{"timestamp":"2026-01-01T12:01:00Z","service":"order-service","anomaly":false,"score":-0.50965,"severity":0,"metrics":{"request_count":308.0,"error_rate":0.01444,"p95_latency_ms":129.73,"cpu_pct":29.67},"evidence":[]},{"timestamp":"2026-01-01T12:01:00Z","service":"search-service","anomaly":true,"score":-0.67019,"severity":98,"metrics":{"request_count":630.0,"error_rate":0.1294,"p95_latency_ms":737.82,"cpu_pct":86.88},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":737.82,"baseline_median":149.43,"deviation":69.14,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.1294,"baseline_median":0.01484,"deviation":48.29,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":86.88,"baseline_median":42.905,"deviation":13.42,"direction":"above"},{"metric":"request_count","label":"Request volume","value":630.0,"baseline_median":609.0,"deviation":0.79,"direction":"above"}]},{"timestamp":"2026-01-01T12:02:00Z","service":"api-gateway","anomaly":false,"score":-0.42466,"severity":0,"metrics":{"request_count":849.0,"error_rate":0.00949,"p95_latency_ms":117.75,"cpu_pct":36.26},"evidence":[]},{"timestamp":"2026-01-01T12:02:00Z","service":"auth-service","anomaly":false,"score":-0.47814,"severity":0,"metrics":{"request_count":408.0,"error_rate":0.0062,"p95_latency_ms":75.46,"cpu_pct":34.2},"evidence":[]},{"timestamp":"2026-01-01T12:02:00Z","service":"order-service","anomaly":false,"score":-0.54518,"severity":0,"metrics":{"request_count":254.0,"error_rate":0.01033,"p95_latency_ms":129.21,"cpu_pct":35.05},"evidence":[]},{"timestamp":"2026-01-01T12:02:00Z","service":"search-service","anomaly":true,"score":-0.67299,"severity":98,"metrics":{"request_count":586.0,"error_rate":0.1358,"p95_latency_ms":684.39,"cpu_pct":89.04},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":684.39,"baseline_median":149.43,"deviation":62.86,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.1358,"baseline_median":0.01484,"deviation":50.99,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":89.04,"baseline_median":42.905,"deviation":14.08,"direction":"above"},{"metric":"request_count","label":"Request volume","value":586.0,"baseline_median":609.0,"deviation":-0.86,"direction":"below"}]},{"timestamp":"2026-01-01T12:03:00Z","service":"api-gateway","anomaly":false,"score":-0.49055,"severity":0,"metrics":{"request_count":859.0,"error_rate":0.01729,"p95_latency_ms":110.74,"cpu_pct":37.1},"evidence":[]},{"timestamp":"2026-01-01T12:03:00Z","service":"auth-service","anomaly":false,"score":-0.47479,"severity":0,"metrics":{"request_count":409.0,"error_rate":0.00413,"p95_latency_ms":75.46,"cpu_pct":32.23},"evidence":[]},{"timestamp":"2026-01-01T12:03:00Z","service":"order-service","anomaly":false,"score":-0.50996,"severity":0,"metrics":{"request_count":273.0,"error_rate":0.01422,"p95_latency_ms":116.36,"cpu_pct":33.76},"evidence":[]},{"timestamp":"2026-01-01T12:03:00Z","service":"search-service","anomaly":true,"score":-0.66251,"severity":96,"metrics":{"request_count":618.0,"error_rate":0.13496,"p95_latency_ms":756.66,"cpu_pct":89.44},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":756.66,"baseline_median":149.43,"deviation":71.35,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.13496,"baseline_median":0.01484,"deviation":50.64,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":89.44,"baseline_median":42.905,"deviation":14.2,"direction":"above"},{"metric":"request_count","label":"Request volume","value":618.0,"baseline_median":609.0,"deviation":0.34,"direction":"above"}]},{"timestamp":"2026-01-01T12:04:00Z","service":"api-gateway","anomaly":false,"score":-0.38713,"severity":0,"metrics":{"request_count":847.0,"error_rate":0.01422,"p95_latency_ms":107.6,"cpu_pct":35.93},"evidence":[]},{"timestamp":"2026-01-01T12:04:00Z","service":"auth-service","anomaly":false,"score":-0.50283,"severity":0,"metrics":{"request_count":444.0,"error_rate":0.0031,"p95_latency_ms":76.22,"cpu_pct":27.24},"evidence":[]},{"timestamp":"2026-01-01T12:04:00Z","service":"order-service","anomaly":false,"score":-0.40516,"severity":0,"metrics":{"request_count":278.0,"error_rate":0.00861,"p95_latency_ms":132.33,"cpu_pct":32.25},"evidence":[]},{"timestamp":"2026-01-01T12:04:00Z","service":"search-service","anomaly":true,"score":-0.66763,"severity":97,"metrics":{"request_count":625.0,"error_rate":0.13542,"p95_latency_ms":625.83,"cpu_pct":92.09},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":625.83,"baseline_median":149.43,"deviation":55.98,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.13542,"baseline_median":0.01484,"deviation":50.83,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":92.09,"baseline_median":42.905,"deviation":15.01,"direction":"above"},{"metric":"request_count","label":"Request volume","value":625.0,"baseline_median":609.0,"deviation":0.6,"direction":"above"}]},{"timestamp":"2026-01-01T12:05:00Z","service":"api-gateway","anomaly":false,"score":-0.41695,"severity":0,"metrics":{"request_count":871.0,"error_rate":0.01431,"p95_latency_ms":110.24,"cpu_pct":33.39},"evidence":[]},{"timestamp":"2026-01-01T12:05:00Z","service":"auth-service","anomaly":false,"score":-0.49039,"severity":0,"metrics":{"request_count":395.0,"error_rate":0.00753,"p95_latency_ms":76.75,"cpu_pct":23.24},"evidence":[]},{"timestamp":"2026-01-01T12:05:00Z","service":"order-service","anomaly":false,"score":-0.46809,"severity":0,"metrics":{"request_count":313.0,"error_rate":0.00757,"p95_latency_ms":126.1,"cpu_pct":33.17},"evidence":[]},{"timestamp":"2026-01-01T12:05:00Z","service":"search-service","anomaly":true,"score":-0.67184,"severity":98,"metrics":{"request_count":635.0,"error_rate":0.13788,"p95_latency_ms":679.27,"cpu_pct":88.37},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":679.27,"baseline_median":149.43,"deviation":62.26,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.13788,"baseline_median":0.01484,"deviation":51.87,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":88.37,"baseline_median":42.905,"deviation":13.88,"direction":"above"},{"metric":"request_count","label":"Request volume","value":635.0,"baseline_median":609.0,"deviation":0.97,"direction":"above"}]},{"timestamp":"2026-01-01T12:06:00Z","service":"api-gateway","anomaly":false,"score":-0.46285,"severity":0,"metrics":{"request_count":826.0,"error_rate":0.00996,"p95_latency_ms":100.88,"cpu_pct":34.29},"evidence":[]},{"timestamp":"2026-01-01T12:06:00Z","service":"auth-service","anomaly":false,"score":-0.54074,"severity":0,"metrics":{"request_count":372.0,"error_rate":0.00533,"p95_latency_ms":79.6,"cpu_pct":28.1},"evidence":[]},{"timestamp":"2026-01-01T12:06:00Z","service":"order-service","anomaly":false,"score":-0.47452,"severity":0,"metrics":{"request_count":311.0,"error_rate":0.00908,"p95_latency_ms":127.94,"cpu_pct":36.0},"evidence":[]},{"timestamp":"2026-01-01T12:06:00Z","service":"search-service","anomaly":true,"score":-0.67119,"severity":98,"metrics":{"request_count":632.0,"error_rate":0.1301,"p95_latency_ms":733.13,"cpu_pct":90.71},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":733.13,"baseline_median":149.43,"deviation":68.59,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.1301,"baseline_median":0.01484,"deviation":48.59,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":90.71,"baseline_median":42.905,"deviation":14.59,"direction":"above"},{"metric":"request_count","label":"Request volume","value":632.0,"baseline_median":609.0,"deviation":0.86,"direction":"above"}]},{"timestamp":"2026-01-01T12:07:00Z","service":"api-gateway","anomaly":false,"score":-0.48187,"severity":0,"metrics":{"request_count":888.0,"error_rate":0.01174,"p95_latency_ms":99.98,"cpu_pct":38.2},"evidence":[]},{"timestamp":"2026-01-01T12:07:00Z","service":"auth-service","anomaly":false,"score":-0.38612,"severity":0,"metrics":{"request_count":427.0,"error_rate":0.00765,"p95_latency_ms":77.92,"cpu_pct":28.26},"evidence":[]},{"timestamp":"2026-01-01T12:07:00Z","service":"order-service","anomaly":false,"score":-0.56081,"severity":0,"metrics":{"request_count":287.0,"error_rate":0.01176,"p95_latency_ms":142.26,"cpu_pct":27.64},"evidence":[]},{"timestamp":"2026-01-01T12:07:00Z","service":"search-service","anomaly":true,"score":-0.66832,"severity":97,"metrics":{"request_count":602.0,"error_rate":0.13412,"p95_latency_ms":742.38,"cpu_pct":90.78},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":742.38,"baseline_median":149.43,"deviation":69.68,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.13412,"baseline_median":0.01484,"deviation":50.28,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":90.78,"baseline_median":42.905,"deviation":14.61,"direction":"above"},{"metric":"request_count","label":"Request volume","value":602.0,"baseline_median":609.0,"deviation":-0.26,"direction":"below"}]},{"timestamp":"2026-01-01T12:08:00Z","service":"api-gateway","anomaly":false,"score":-0.50184,"severity":0,"metrics":{"request_count":844.0,"error_rate":0.00747,"p95_latency_ms":102.31,"cpu_pct":34.71},"evidence":[]},{"timestamp":"2026-01-01T12:08:00Z","service":"auth-service","anomaly":false,"score":-0.43811,"severity":0,"metrics":{"request_count":405.0,"error_rate":0.00463,"p95_latency_ms":73.93,"cpu_pct":28.39},"evidence":[]},{"timestamp":"2026-01-01T12:08:00Z","service":"order-service","anomaly":false,"score":-0.50086,"severity":0,"metrics":{"request_count":299.0,"error_rate":0.01048,"p95_latency_ms":117.63,"cpu_pct":27.03},"evidence":[]},{"timestamp":"2026-01-01T12:08:00Z","service":"search-service","anomaly":true,"score":-0.66345,"severity":97,"metrics":{"request_count":608.0,"error_rate":0.13057,"p95_latency_ms":723.49,"cpu_pct":93.06},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":723.49,"baseline_median":149.43,"deviation":67.46,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.13057,"baseline_median":0.01484,"deviation":48.79,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":93.06,"baseline_median":42.905,"deviation":15.31,"direction":"above"},{"metric":"request_count","label":"Request volume","value":608.0,"baseline_median":609.0,"deviation":-0.04,"direction":"below"}]},{"timestamp":"2026-01-01T12:09:00Z","service":"api-gateway","anomaly":true,"score":-0.58828,"severity":57,"metrics":{"request_count":873.0,"error_rate":0.01606,"p95_latency_ms":93.83,"cpu_pct":36.98},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":93.83,"baseline_median":109.39,"deviation":-3.06,"direction":"below"},{"metric":"error_rate","label":"Error rate","value":0.01606,"baseline_median":0.01187,"deviation":1.81,"direction":"above"},{"metric":"request_count","label":"Request volume","value":873.0,"baseline_median":842.0,"deviation":0.79,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":36.98,"baseline_median":35.855,"deviation":0.5,"direction":"above"}]},{"timestamp":"2026-01-01T12:09:00Z","service":"auth-service","anomaly":false,"score":-0.50679,"severity":0,"metrics":{"request_count":395.0,"error_rate":0.00439,"p95_latency_ms":80.26,"cpu_pct":28.25},"evidence":[]},{"timestamp":"2026-01-01T12:09:00Z","service":"order-service","anomaly":false,"score":-0.53859,"severity":0,"metrics":{"request_count":320.0,"error_rate":0.00774,"p95_latency_ms":129.0,"cpu_pct":36.02},"evidence":[]},{"timestamp":"2026-01-01T12:09:00Z","service":"search-service","anomaly":true,"score":-0.66992,"severity":98,"metrics":{"request_count":600.0,"error_rate":0.13333,"p95_latency_ms":621.61,"cpu_pct":88.12},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":621.61,"baseline_median":149.43,"deviation":55.48,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.13333,"baseline_median":0.01484,"deviation":49.95,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":88.12,"baseline_median":42.905,"deviation":13.8,"direction":"above"},{"metric":"request_count","label":"Request volume","value":600.0,"baseline_median":609.0,"deviation":-0.34,"direction":"below"}]},{"timestamp":"2026-01-01T12:10:00Z","service":"api-gateway","anomaly":false,"score":-0.47551,"severity":0,"metrics":{"request_count":868.0,"error_rate":0.01375,"p95_latency_ms":119.98,"cpu_pct":36.36},"evidence":[]},{"timestamp":"2026-01-01T12:10:00Z","service":"auth-service","anomaly":false,"score":-0.53019,"severity":0,"metrics":{"request_count":422.0,"error_rate":0.01119,"p95_latency_ms":84.4,"cpu_pct":31.53},"evidence":[]},{"timestamp":"2026-01-01T12:10:00Z","service":"order-service","anomaly":false,"score":-0.40773,"severity":0,"metrics":{"request_count":298.0,"error_rate":0.01219,"p95_latency_ms":129.72,"cpu_pct":33.28},"evidence":[]},{"timestamp":"2026-01-01T12:10:00Z","service":"search-service","anomaly":true,"score":-0.66465,"severity":97,"metrics":{"request_count":620.0,"error_rate":0.13281,"p95_latency_ms":688.33,"cpu_pct":92.86},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":688.33,"baseline_median":149.43,"deviation":63.32,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.13281,"baseline_median":0.01484,"deviation":49.73,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":92.86,"baseline_median":42.905,"deviation":15.25,"direction":"above"},{"metric":"request_count","label":"Request volume","value":620.0,"baseline_median":609.0,"deviation":0.41,"direction":"above"}]},{"timestamp":"2026-01-01T12:11:00Z","service":"api-gateway","anomaly":false,"score":-0.38101,"severity":0,"metrics":{"request_count":858.0,"error_rate":0.01134,"p95_latency_ms":108.5,"cpu_pct":37.3},"evidence":[]},{"timestamp":"2026-01-01T12:11:00Z","service":"auth-service","anomaly":false,"score":-0.47656,"severity":0,"metrics":{"request_count":433.0,"error_rate":0.01119,"p95_latency_ms":80.84,"cpu_pct":30.97},"evidence":[]},{"timestamp":"2026-01-01T12:11:00Z","service":"order-service","anomaly":false,"score":-0.418,"severity":0,"metrics":{"request_count":309.0,"error_rate":0.00971,"p95_latency_ms":123.54,"cpu_pct":32.29},"evidence":[]},{"timestamp":"2026-01-01T12:11:00Z","service":"search-service","anomaly":false,"score":-0.48273,"severity":0,"metrics":{"request_count":549.0,"error_rate":0.01526,"p95_latency_ms":143.62,"cpu_pct":44.53},"evidence":[]},{"timestamp":"2026-01-01T12:12:00Z","service":"api-gateway","anomaly":false,"score":-0.5493,"severity":0,"metrics":{"request_count":881.0,"error_rate":0.01463,"p95_latency_ms":100.92,"cpu_pct":41.29},"evidence":[]},{"timestamp":"2026-01-01T12:12:00Z","service":"auth-service","anomaly":false,"score":-0.41558,"severity":0,"metrics":{"request_count":433.0,"error_rate":0.00527,"p95_latency_ms":77.03,"cpu_pct":26.69},"evidence":[]},{"timestamp":"2026-01-01T12:12:00Z","service":"order-service","anomaly":false,"score":-0.43321,"severity":0,"metrics":{"request_count":272.0,"error_rate":0.01171,"p95_latency_ms":122.33,"cpu_pct":31.37},"evidence":[]},{"timestamp":"2026-01-01T12:12:00Z","service":"search-service","anomaly":false,"score":-0.50527,"severity":0,"metrics":{"request_count":641.0,"error_rate":0.01353,"p95_latency_ms":154.03,"cpu_pct":36.32},"evidence":[]},{"timestamp":"2026-01-01T12:13:00Z","service":"api-gateway","anomaly":false,"score":-0.43401,"severity":0,"metrics":{"request_count":857.0,"error_rate":0.00988,"p95_latency_ms":117.0,"cpu_pct":34.17},"evidence":[]},{"timestamp":"2026-01-01T12:13:00Z","service":"auth-service","anomaly":false,"score":-0.4899,"severity":0,"metrics":{"request_count":431.0,"error_rate":0.01047,"p95_latency_ms":81.93,"cpu_pct":31.76},"evidence":[]},{"timestamp":"2026-01-01T12:13:00Z","service":"order-service","anomaly":false,"score":-0.40544,"severity":0,"metrics":{"request_count":300.0,"error_rate":0.01198,"p95_latency_ms":122.44,"cpu_pct":31.14},"evidence":[]},{"timestamp":"2026-01-01T12:13:00Z","service":"search-service","anomaly":false,"score":-0.48101,"severity":0,"metrics":{"request_count":590.0,"error_rate":0.0147,"p95_latency_ms":134.58,"cpu_pct":41.1},"evidence":[]},{"timestamp":"2026-01-01T12:14:00Z","service":"api-gateway","anomaly":false,"score":-0.56827,"severity":0,"metrics":{"request_count":889.0,"error_rate":0.01607,"p95_latency_ms":111.85,"cpu_pct":31.37},"evidence":[]},{"timestamp":"2026-01-01T12:14:00Z","service":"auth-service","anomaly":false,"score":-0.44349,"severity":0,"metrics":{"request_count":443.0,"error_rate":0.00869,"p95_latency_ms":71.19,"cpu_pct":31.17},"evidence":[]},{"timestamp":"2026-01-01T12:14:00Z","service":"order-service","anomaly":false,"score":-0.43109,"severity":0,"metrics":{"request_count":284.0,"error_rate":0.00608,"p95_latency_ms":129.62,"cpu_pct":31.95},"evidence":[]},{"timestamp":"2026-01-01T12:14:00Z","service":"search-service","anomaly":false,"score":-0.43118,"severity":0,"metrics":{"request_count":593.0,"error_rate":0.01607,"p95_latency_ms":149.82,"cpu_pct":47.81},"evidence":[]},{"timestamp":"2026-01-01T12:15:00Z","service":"api-gateway","anomaly":false,"score":-0.54619,"severity":0,"metrics":{"request_count":813.0,"error_rate":0.00959,"p95_latency_ms":98.57,"cpu_pct":31.94},"evidence":[]},{"timestamp":"2026-01-01T12:15:00Z","service":"auth-service","anomaly":false,"score":-0.4295,"severity":0,"metrics":{"request_count":419.0,"error_rate":0.00475,"p95_latency_ms":73.41,"cpu_pct":30.23},"evidence":[]},{"timestamp":"2026-01-01T12:15:00Z","service":"order-service","anomaly":false,"score":-0.51137,"severity":0,"metrics":{"request_count":270.0,"error_rate":0.0143,"p95_latency_ms":126.28,"cpu_pct":35.73},"evidence":[]},{"timestamp":"2026-01-01T12:15:00Z","service":"search-service","anomaly":false,"score":-0.53211,"severity":0,"metrics":{"request_count":626.0,"error_rate":0.01141,"p95_latency_ms":162.85,"cpu_pct":38.6},"evidence":[]},{"timestamp":"2026-01-01T12:16:00Z","service":"api-gateway","anomaly":false,"score":-0.38735,"severity":0,"metrics":{"request_count":837.0,"error_rate":0.01323,"p95_latency_ms":113.36,"cpu_pct":36.14},"evidence":[]},{"timestamp":"2026-01-01T12:16:00Z","service":"auth-service","anomaly":false,"score":-0.44002,"severity":0,"metrics":{"request_count":438.0,"error_rate":0.00713,"p95_latency_ms":79.97,"cpu_pct":27.59},"evidence":[]},{"timestamp":"2026-01-01T12:16:00Z","service":"order-service","anomaly":false,"score":-0.44743,"severity":0,"metrics":{"request_count":285.0,"error_rate":0.01333,"p95_latency_ms":117.74,"cpu_pct":30.54},"evidence":[]},{"timestamp":"2026-01-01T12:16:00Z","service":"search-service","anomaly":false,"score":-0.40344,"severity":0,"metrics":{"request_count":581.0,"error_rate":0.01306,"p95_latency_ms":151.44,"cpu_pct":44.22},"evidence":[]},{"timestamp":"2026-01-01T12:17:00Z","service":"api-gateway","anomaly":false,"score":-0.47175,"severity":0,"metrics":{"request_count":867.0,"error_rate":0.00753,"p95_latency_ms":109.7,"cpu_pct":39.29},"evidence":[]},{"timestamp":"2026-01-01T12:17:00Z","service":"auth-service","anomaly":false,"score":-0.40235,"severity":0,"metrics":{"request_count":419.0,"error_rate":0.00797,"p95_latency_ms":70.49,"cpu_pct":30.31},"evidence":[]},{"timestamp":"2026-01-01T12:17:00Z","service":"order-service","anomaly":false,"score":-0.46466,"severity":0,"metrics":{"request_count":290.0,"error_rate":0.01306,"p95_latency_ms":114.16,"cpu_pct":32.8},"evidence":[]},{"timestamp":"2026-01-01T12:17:00Z","service":"search-service","anomaly":false,"score":-0.48601,"severity":0,"metrics":{"request_count":647.0,"error_rate":0.01428,"p95_latency_ms":159.75,"cpu_pct":46.46},"evidence":[]},{"timestamp":"2026-01-01T12:18:00Z","service":"api-gateway","anomaly":false,"score":-0.38687,"severity":0,"metrics":{"request_count":866.0,"error_rate":0.01171,"p95_latency_ms":106.72,"cpu_pct":34.65},"evidence":[]},{"timestamp":"2026-01-01T12:18:00Z","service":"auth-service","anomaly":false,"score":-0.532,"severity":0,"metrics":{"request_count":477.0,"error_rate":0.00581,"p95_latency_ms":77.86,"cpu_pct":26.66},"evidence":[]},{"timestamp":"2026-01-01T12:18:00Z","service":"order-service","anomaly":false,"score":-0.44896,"severity":0,"metrics":{"request_count":266.0,"error_rate":0.00893,"p95_latency_ms":129.69,"cpu_pct":32.28},"evidence":[]},{"timestamp":"2026-01-01T12:18:00Z","service":"search-service","anomaly":false,"score":-0.40938,"severity":0,"metrics":{"request_count":603.0,"error_rate":0.0172,"p95_latency_ms":145.62,"cpu_pct":45.06},"evidence":[]},{"timestamp":"2026-01-01T12:19:00Z","service":"api-gateway","anomaly":false,"score":-0.54043,"severity":0,"metrics":{"request_count":796.0,"error_rate":0.00552,"p95_latency_ms":109.19,"cpu_pct":32.96},"evidence":[]},{"timestamp":"2026-01-01T12:19:00Z","service":"auth-service","anomaly":false,"score":-0.40039,"severity":0,"metrics":{"request_count":406.0,"error_rate":0.00899,"p95_latency_ms":76.89,"cpu_pct":28.11},"evidence":[]},{"timestamp":"2026-01-01T12:19:00Z","service":"order-service","anomaly":false,"score":-0.417,"severity":0,"metrics":{"request_count":304.0,"error_rate":0.00989,"p95_latency_ms":119.62,"cpu_pct":33.59},"evidence":[]},{"timestamp":"2026-01-01T12:19:00Z","service":"search-service","anomaly":false,"score":-0.52312,"severity":0,"metrics":{"request_count":578.0,"error_rate":0.01598,"p95_latency_ms":138.99,"cpu_pct":48.54},"evidence":[]},{"timestamp":"2026-01-01T12:20:00Z","service":"api-gateway","anomaly":false,"score":-0.47795,"severity":0,"metrics":{"request_count":791.0,"error_rate":0.01239,"p95_latency_ms":111.9,"cpu_pct":40.06},"evidence":[]},{"timestamp":"2026-01-01T12:20:00Z","service":"auth-service","anomaly":false,"score":-0.53981,"severity":0,"metrics":{"request_count":468.0,"error_rate":0.00586,"p95_latency_ms":70.87,"cpu_pct":26.11},"evidence":[]},{"timestamp":"2026-01-01T12:20:00Z","service":"order-service","anomaly":false,"score":-0.41734,"severity":0,"metrics":{"request_count":301.0,"error_rate":0.00723,"p95_latency_ms":118.95,"cpu_pct":31.16},"evidence":[]},{"timestamp":"2026-01-01T12:20:00Z","service":"search-service","anomaly":false,"score":-0.39024,"severity":0,"metrics":{"request_count":592.0,"error_rate":0.0156,"p95_latency_ms":153.99,"cpu_pct":44.06},"evidence":[]},{"timestamp":"2026-01-01T12:21:00Z","service":"api-gateway","anomaly":false,"score":-0.57402,"severity":0,"metrics":{"request_count":917.0,"error_rate":0.00902,"p95_latency_ms":121.21,"cpu_pct":35.51},"evidence":[]},{"timestamp":"2026-01-01T12:21:00Z","service":"auth-service","anomaly":false,"score":-0.40813,"severity":0,"metrics":{"request_count":431.0,"error_rate":0.00628,"p95_latency_ms":71.29,"cpu_pct":29.84},"evidence":[]},{"timestamp":"2026-01-01T12:21:00Z","service":"order-service","anomaly":false,"score":-0.41116,"severity":0,"metrics":{"request_count":292.0,"error_rate":0.00986,"p95_latency_ms":133.62,"cpu_pct":34.22},"evidence":[]},{"timestamp":"2026-01-01T12:21:00Z","service":"search-service","anomaly":false,"score":-0.44592,"severity":0,"metrics":{"request_count":627.0,"error_rate":0.01753,"p95_latency_ms":159.21,"cpu_pct":44.25},"evidence":[]},{"timestamp":"2026-01-01T12:22:00Z","service":"api-gateway","anomaly":false,"score":-0.41941,"severity":0,"metrics":{"request_count":887.0,"error_rate":0.01225,"p95_latency_ms":111.98,"cpu_pct":35.57},"evidence":[]},{"timestamp":"2026-01-01T12:22:00Z","service":"auth-service","anomaly":false,"score":-0.43949,"severity":0,"metrics":{"request_count":440.0,"error_rate":0.01129,"p95_latency_ms":74.11,"cpu_pct":27.56},"evidence":[]},{"timestamp":"2026-01-01T12:22:00Z","service":"order-service","anomaly":false,"score":-0.37744,"severity":0,"metrics":{"request_count":291.0,"error_rate":0.00957,"p95_latency_ms":127.6,"cpu_pct":31.23},"evidence":[]},{"timestamp":"2026-01-01T12:22:00Z","service":"search-service","anomaly":false,"score":-0.4443,"severity":0,"metrics":{"request_count":648.0,"error_rate":0.01283,"p95_latency_ms":143.81,"cpu_pct":40.89},"evidence":[]},{"timestamp":"2026-01-01T12:23:00Z","service":"api-gateway","anomaly":false,"score":-0.48701,"severity":0,"metrics":{"request_count":839.0,"error_rate":0.01401,"p95_latency_ms":119.56,"cpu_pct":33.34},"evidence":[]},{"timestamp":"2026-01-01T12:23:00Z","service":"auth-service","anomaly":true,"score":-0.63359,"severity":89,"metrics":{"request_count":418.0,"error_rate":0.25869,"p95_latency_ms":239.29,"cpu_pct":32.88},"evidence":[{"metric":"error_rate","label":"Error rate","value":0.25869,"baseline_median":0.007905,"deviation":101.29,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":239.29,"baseline_median":74.51,"deviation":36.99,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":32.88,"baseline_median":28.075,"deviation":1.31,"direction":"above"},{"metric":"request_count","label":"Request volume","value":418.0,"baseline_median":422.0,"deviation":-0.22,"direction":"below"}]},{"timestamp":"2026-01-01T12:23:00Z","service":"order-service","anomaly":false,"score":-0.58026,"severity":0,"metrics":{"request_count":302.0,"error_rate":0.01441,"p95_latency_ms":136.39,"cpu_pct":37.1},"evidence":[]},{"timestamp":"2026-01-01T12:23:00Z","service":"search-service","anomaly":false,"score":-0.44283,"severity":0,"metrics":{"request_count":602.0,"error_rate":0.01491,"p95_latency_ms":159.05,"cpu_pct":46.89},"evidence":[]},{"timestamp":"2026-01-01T12:24:00Z","service":"api-gateway","anomaly":false,"score":-0.47443,"severity":0,"metrics":{"request_count":840.0,"error_rate":0.01622,"p95_latency_ms":114.5,"cpu_pct":36.47},"evidence":[]},{"timestamp":"2026-01-01T12:24:00Z","service":"auth-service","anomaly":true,"score":-0.5996,"severity":83,"metrics":{"request_count":437.0,"error_rate":0.25602,"p95_latency_ms":208.71,"cpu_pct":29.8},"evidence":[{"metric":"error_rate","label":"Error rate","value":0.25602,"baseline_median":0.007905,"deviation":100.21,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":208.71,"baseline_median":74.51,"deviation":30.12,"direction":"above"},{"metric":"request_count","label":"Request volume","value":437.0,"baseline_median":422.0,"deviation":0.84,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":29.8,"baseline_median":28.075,"deviation":0.47,"direction":"above"}]},{"timestamp":"2026-01-01T12:24:00Z","service":"order-service","anomaly":false,"score":-0.42444,"severity":0,"metrics":{"request_count":292.0,"error_rate":0.01392,"p95_latency_ms":127.86,"cpu_pct":31.9},"evidence":[]},{"timestamp":"2026-01-01T12:24:00Z","service":"search-service","anomaly":false,"score":-0.40771,"severity":0,"metrics":{"request_count":577.0,"error_rate":0.01594,"p95_latency_ms":149.24,"cpu_pct":42.76},"evidence":[]},{"timestamp":"2026-01-01T12:25:00Z","service":"api-gateway","anomaly":false,"score":-0.5497,"severity":0,"metrics":{"request_count":850.0,"error_rate":0.01569,"p95_latency_ms":109.72,"cpu_pct":42.84},"evidence":[]},{"timestamp":"2026-01-01T12:25:00Z","service":"auth-service","anomaly":true,"score":-0.69374,"severity":100,"metrics":{"request_count":462.0,"error_rate":0.25806,"p95_latency_ms":232.48,"cpu_pct":24.19},"evidence":[{"metric":"error_rate","label":"Error rate","value":0.25806,"baseline_median":0.007905,"deviation":101.03,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":232.48,"baseline_median":74.51,"deviation":35.46,"direction":"above"},{"metric":"request_count","label":"Request volume","value":462.0,"baseline_median":422.0,"deviation":2.25,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":24.19,"baseline_median":28.075,"deviation":-1.06,"direction":"below"}]},{"timestamp":"2026-01-01T12:25:00Z","service":"order-service","anomaly":false,"score":-0.43023,"severity":0,"metrics":{"request_count":289.0,"error_rate":0.01384,"p95_latency_ms":120.76,"cpu_pct":33.23},"evidence":[]},{"timestamp":"2026-01-01T12:25:00Z","service":"search-service","anomaly":false,"score":-0.48643,"severity":0,"metrics":{"request_count":624.0,"error_rate":0.01227,"p95_latency_ms":153.6,"cpu_pct":37.76},"evidence":[]},{"timestamp":"2026-01-01T12:26:00Z","service":"api-gateway","anomaly":false,"score":-0.58263,"severity":0,"metrics":{"request_count":795.0,"error_rate":0.01119,"p95_latency_ms":94.68,"cpu_pct":33.48},"evidence":[]},{"timestamp":"2026-01-01T12:26:00Z","service":"auth-service","anomaly":true,"score":-0.62884,"severity":88,"metrics":{"request_count":408.0,"error_rate":0.2596,"p95_latency_ms":229.98,"cpu_pct":26.29},"evidence":[{"metric":"error_rate","label":"Error rate","value":0.2596,"baseline_median":0.007905,"deviation":101.66,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":229.98,"baseline_median":74.51,"deviation":34.9,"direction":"above"},{"metric":"request_count","label":"Request volume","value":408.0,"baseline_median":422.0,"deviation":-0.79,"direction":"below"},{"metric":"cpu_pct","label":"CPU utilization","value":26.29,"baseline_median":28.075,"deviation":-0.49,"direction":"below"}]},{"timestamp":"2026-01-01T12:26:00Z","service":"order-service","anomaly":false,"score":-0.41273,"severity":0,"metrics":{"request_count":306.0,"error_rate":0.0088,"p95_latency_ms":127.07,"cpu_pct":30.04},"evidence":[]},{"timestamp":"2026-01-01T12:26:00Z","service":"search-service","anomaly":false,"score":-0.39481,"severity":0,"metrics":{"request_count":600.0,"error_rate":0.01541,"p95_latency_ms":152.89,"cpu_pct":44.69},"evidence":[]},{"timestamp":"2026-01-01T12:27:00Z","service":"api-gateway","anomaly":false,"score":-0.5148,"severity":0,"metrics":{"request_count":903.0,"error_rate":0.01214,"p95_latency_ms":117.77,"cpu_pct":32.87},"evidence":[]},{"timestamp":"2026-01-01T12:27:00Z","service":"auth-service","anomaly":true,"score":-0.60754,"severity":85,"metrics":{"request_count":439.0,"error_rate":0.25827,"p95_latency_ms":226.31,"cpu_pct":28.75},"evidence":[{"metric":"error_rate","label":"Error rate","value":0.25827,"baseline_median":0.007905,"deviation":101.12,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":226.31,"baseline_median":74.51,"deviation":34.07,"direction":"above"},{"metric":"request_count","label":"Request volume","value":439.0,"baseline_median":422.0,"deviation":0.96,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":28.75,"baseline_median":28.075,"deviation":0.18,"direction":"above"}]},{"timestamp":"2026-01-01T12:27:00Z","service":"order-service","anomaly":false,"score":-0.43505,"severity":0,"metrics":{"request_count":276.0,"error_rate":0.00846,"p95_latency_ms":117.34,"cpu_pct":32.23},"evidence":[]},{"timestamp":"2026-01-01T12:27:00Z","service":"search-service","anomaly":false,"score":-0.56795,"severity":0,"metrics":{"request_count":573.0,"error_rate":0.01366,"p95_latency_ms":139.45,"cpu_pct":34.16},"evidence":[]},{"timestamp":"2026-01-01T12:28:00Z","service":"api-gateway","anomaly":true,"score":-0.61336,"severity":61,"metrics":{"request_count":779.0,"error_rate":0.0093,"p95_latency_ms":124.3,"cpu_pct":40.01},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":124.3,"baseline_median":109.39,"deviation":2.93,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":40.01,"baseline_median":35.855,"deviation":1.84,"direction":"above"},{"metric":"request_count","label":"Request volume","value":779.0,"baseline_median":842.0,"deviation":-1.6,"direction":"below"},{"metric":"error_rate","label":"Error rate","value":0.0093,"baseline_median":0.01187,"deviation":-1.11,"direction":"below"}]},{"timestamp":"2026-01-01T12:28:00Z","service":"auth-service","anomaly":true,"score":-0.61057,"severity":85,"metrics":{"request_count":432.0,"error_rate":0.25868,"p95_latency_ms":226.38,"cpu_pct":26.28},"evidence":[{"metric":"error_rate","label":"Error rate","value":0.25868,"baseline_median":0.007905,"deviation":101.28,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":226.38,"baseline_median":74.51,"deviation":34.09,"direction":"above"},{"metric":"request_count","label":"Request volume","value":432.0,"baseline_median":422.0,"deviation":0.56,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":26.28,"baseline_median":28.075,"deviation":-0.49,"direction":"below"}]},{"timestamp":"2026-01-01T12:28:00Z","service":"order-service","anomaly":false,"score":-0.50775,"severity":0,"metrics":{"request_count":310.0,"error_rate":0.00726,"p95_latency_ms":121.49,"cpu_pct":36.93},"evidence":[]},{"timestamp":"2026-01-01T12:28:00Z","service":"search-service","anomaly":false,"score":-0.45153,"severity":0,"metrics":{"request_count":613.0,"error_rate":0.02025,"p95_latency_ms":148.37,"cpu_pct":41.87},"evidence":[]},{"timestamp":"2026-01-01T12:29:00Z","service":"api-gateway","anomaly":false,"score":-0.52946,"severity":0,"metrics":{"request_count":888.0,"error_rate":0.01663,"p95_latency_ms":112.74,"cpu_pct":37.02},"evidence":[]},{"timestamp":"2026-01-01T12:29:00Z","service":"auth-service","anomaly":true,"score":-0.59144,"severity":82,"metrics":{"request_count":426.0,"error_rate":0.25857,"p95_latency_ms":218.5,"cpu_pct":29.42},"evidence":[{"metric":"error_rate","label":"Error rate","value":0.25857,"baseline_median":0.007905,"deviation":101.24,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":218.5,"baseline_median":74.51,"deviation":32.32,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":29.42,"baseline_median":28.075,"deviation":0.37,"direction":"above"},{"metric":"request_count","label":"Request volume","value":426.0,"baseline_median":422.0,"deviation":0.22,"direction":"above"}]},{"timestamp":"2026-01-01T12:29:00Z","service":"order-service","anomaly":false,"score":-0.40046,"severity":0,"metrics":{"request_count":298.0,"error_rate":0.01108,"p95_latency_ms":131.75,"cpu_pct":32.52},"evidence":[]},{"timestamp":"2026-01-01T12:29:00Z","service":"search-service","anomaly":false,"score":-0.38009,"severity":0,"metrics":{"request_count":609.0,"error_rate":0.01387,"p95_latency_ms":145.91,"cpu_pct":42.8},"evidence":[]},{"timestamp":"2026-01-01T12:30:00Z","service":"api-gateway","anomaly":false,"score":-0.40096,"severity":0,"metrics":{"request_count":874.0,"error_rate":0.01116,"p95_latency_ms":103.99,"cpu_pct":35.45},"evidence":[]},{"timestamp":"2026-01-01T12:30:00Z","service":"auth-service","anomaly":true,"score":-0.61377,"severity":86,"metrics":{"request_count":417.0,"error_rate":0.2578,"p95_latency_ms":259.37,"cpu_pct":27.84},"evidence":[{"metric":"error_rate","label":"Error rate","value":0.2578,"baseline_median":0.007905,"deviation":100.93,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":259.37,"baseline_median":74.51,"deviation":41.49,"direction":"above"},{"metric":"request_count","label":"Request volume","value":417.0,"baseline_median":422.0,"deviation":-0.28,"direction":"below"},{"metric":"cpu_pct","label":"CPU utilization","value":27.84,"baseline_median":28.075,"deviation":-0.06,"direction":"below"}]},{"timestamp":"2026-01-01T12:30:00Z","service":"order-service","anomaly":false,"score":-0.49949,"severity":0,"metrics":{"request_count":292.0,"error_rate":0.00646,"p95_latency_ms":121.64,"cpu_pct":26.41},"evidence":[]},{"timestamp":"2026-01-01T12:30:00Z","service":"search-service","anomaly":false,"score":-0.54682,"severity":0,"metrics":{"request_count":646.0,"error_rate":0.01926,"p95_latency_ms":136.41,"cpu_pct":44.61},"evidence":[]},{"timestamp":"2026-01-01T12:31:00Z","service":"api-gateway","anomaly":false,"score":-0.46146,"severity":0,"metrics":{"request_count":793.0,"error_rate":0.01318,"p95_latency_ms":103.03,"cpu_pct":36.03},"evidence":[]},{"timestamp":"2026-01-01T12:31:00Z","service":"auth-service","anomaly":false,"score":-0.47182,"severity":0,"metrics":{"request_count":429.0,"error_rate":0.01062,"p95_latency_ms":82.57,"cpu_pct":29.4},"evidence":[]},{"timestamp":"2026-01-01T12:31:00Z","service":"order-service","anomaly":false,"score":-0.48606,"severity":0,"metrics":{"request_count":283.0,"error_rate":0.01263,"p95_latency_ms":121.2,"cpu_pct":36.33},"evidence":[]},{"timestamp":"2026-01-01T12:31:00Z","service":"search-service","anomaly":false,"score":-0.45318,"severity":0,"metrics":{"request_count":632.0,"error_rate":0.01196,"p95_latency_ms":150.43,"cpu_pct":39.35},"evidence":[]},{"timestamp":"2026-01-01T12:32:00Z","service":"api-gateway","anomaly":false,"score":-0.51127,"severity":0,"metrics":{"request_count":849.0,"error_rate":0.01109,"p95_latency_ms":96.49,"cpu_pct":34.47},"evidence":[]},{"timestamp":"2026-01-01T12:32:00Z","service":"auth-service","anomaly":false,"score":-0.40335,"severity":0,"metrics":{"request_count":429.0,"error_rate":0.00949,"p95_latency_ms":73.49,"cpu_pct":25.13},"evidence":[]},{"timestamp":"2026-01-01T12:32:00Z","service":"order-service","anomaly":false,"score":-0.37665,"severity":0,"metrics":{"request_count":295.0,"error_rate":0.00929,"p95_latency_ms":126.67,"cpu_pct":33.39},"evidence":[]},{"timestamp":"2026-01-01T12:32:00Z","service":"search-service","anomaly":false,"score":-0.42109,"severity":0,"metrics":{"request_count":643.0,"error_rate":0.01304,"p95_latency_ms":146.37,"cpu_pct":41.05},"evidence":[]},{"timestamp":"2026-01-01T12:33:00Z","service":"api-gateway","anomaly":false,"score":-0.495,"severity":0,"metrics":{"request_count":915.0,"error_rate":0.00975,"p95_latency_ms":113.08,"cpu_pct":35.22},"evidence":[]},{"timestamp":"2026-01-01T12:33:00Z","service":"auth-service","anomaly":false,"score":-0.49355,"severity":0,"metrics":{"request_count":457.0,"error_rate":0.0084,"p95_latency_ms":72.09,"cpu_pct":27.64},"evidence":[]},{"timestamp":"2026-01-01T12:33:00Z","service":"order-service","anomaly":false,"score":-0.55371,"severity":0,"metrics":{"request_count":270.0,"error_rate":0.01207,"p95_latency_ms":127.81,"cpu_pct":25.28},"evidence":[]},{"timestamp":"2026-01-01T12:33:00Z","service":"search-service","anomaly":false,"score":-0.54808,"severity":0,"metrics":{"request_count":627.0,"error_rate":0.01829,"p95_latency_ms":143.19,"cpu_pct":34.89},"evidence":[]},{"timestamp":"2026-01-01T12:34:00Z","service":"api-gateway","anomaly":false,"score":-0.45108,"severity":0,"metrics":{"request_count":896.0,"error_rate":0.01217,"p95_latency_ms":112.29,"cpu_pct":34.0},"evidence":[]},{"timestamp":"2026-01-01T12:34:00Z","service":"auth-service","anomaly":false,"score":-0.47453,"severity":0,"metrics":{"request_count":394.0,"error_rate":0.01066,"p95_latency_ms":70.63,"cpu_pct":26.59},"evidence":[]},{"timestamp":"2026-01-01T12:34:00Z","service":"order-service","anomaly":false,"score":-0.38572,"severity":0,"metrics":{"request_count":292.0,"error_rate":0.00917,"p95_latency_ms":127.04,"cpu_pct":34.71},"evidence":[]},{"timestamp":"2026-01-01T12:34:00Z","service":"search-service","anomaly":false,"score":-0.39833,"severity":0,"metrics":{"request_count":628.0,"error_rate":0.01479,"p95_latency_ms":154.51,"cpu_pct":41.15},"evidence":[]},{"timestamp":"2026-01-01T12:35:00Z","service":"api-gateway","anomaly":false,"score":-0.43964,"severity":0,"metrics":{"request_count":848.0,"error_rate":0.01509,"p95_latency_ms":114.72,"cpu_pct":35.47},"evidence":[]},{"timestamp":"2026-01-01T12:35:00Z","service":"auth-service","anomaly":false,"score":-0.40002,"severity":0,"metrics":{"request_count":420.0,"error_rate":0.00795,"p95_latency_ms":78.89,"cpu_pct":25.66},"evidence":[]},{"timestamp":"2026-01-01T12:35:00Z","service":"order-service","anomaly":false,"score":-0.3738,"severity":0,"metrics":{"request_count":295.0,"error_rate":0.00924,"p95_latency_ms":130.27,"cpu_pct":32.81},"evidence":[]},{"timestamp":"2026-01-01T12:35:00Z","service":"search-service","anomaly":false,"score":-0.43987,"severity":0,"metrics":{"request_count":630.0,"error_rate":0.01196,"p95_latency_ms":156.74,"cpu_pct":40.46},"evidence":[]},{"timestamp":"2026-01-01T12:36:00Z","service":"api-gateway","anomaly":false,"score":-0.40957,"severity":0,"metrics":{"request_count":868.0,"error_rate":0.01011,"p95_latency_ms":109.47,"cpu_pct":38.54},"evidence":[]},{"timestamp":"2026-01-01T12:36:00Z","service":"auth-service","anomaly":false,"score":-0.56733,"severity":0,"metrics":{"request_count":417.0,"error_rate":0.00958,"p95_latency_ms":80.53,"cpu_pct":36.59},"evidence":[]},{"timestamp":"2026-01-01T12:36:00Z","service":"order-service","anomaly":false,"score":-0.38695,"severity":0,"metrics":{"request_count":283.0,"error_rate":0.00872,"p95_latency_ms":126.53,"cpu_pct":30.87},"evidence":[]},{"timestamp":"2026-01-01T12:36:00Z","service":"search-service","anomaly":false,"score":-0.48058,"severity":0,"metrics":{"request_count":660.0,"error_rate":0.01572,"p95_latency_ms":161.21,"cpu_pct":42.35},"evidence":[]},{"timestamp":"2026-01-01T12:37:00Z","service":"api-gateway","anomaly":false,"score":-0.42361,"severity":0,"metrics":{"request_count":797.0,"error_rate":0.01278,"p95_latency_ms":113.22,"cpu_pct":35.69},"evidence":[]},{"timestamp":"2026-01-01T12:37:00Z","service":"auth-service","anomaly":false,"score":-0.51147,"severity":0,"metrics":{"request_count":421.0,"error_rate":0.00633,"p95_latency_ms":70.64,"cpu_pct":20.52},"evidence":[]},{"timestamp":"2026-01-01T12:37:00Z","service":"order-service","anomaly":false,"score":-0.47677,"severity":0,"metrics":{"request_count":291.0,"error_rate":0.00478,"p95_latency_ms":123.64,"cpu_pct":35.83},"evidence":[]},{"timestamp":"2026-01-01T12:37:00Z","service":"search-service","anomaly":false,"score":-0.5052,"severity":0,"metrics":{"request_count":620.0,"error_rate":0.01571,"p95_latency_ms":166.45,"cpu_pct":45.58},"evidence":[]},{"timestamp":"2026-01-01T12:38:00Z","service":"api-gateway","anomaly":true,"score":-0.69244,"severity":100,"metrics":{"request_count":2715.0,"error_rate":0.01432,"p95_latency_ms":306.23,"cpu_pct":79.34},"evidence":[{"metric":"request_count","label":"Request volume","value":2715.0,"baseline_median":842.0,"deviation":47.67,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":306.23,"baseline_median":109.39,"deviation":38.65,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":79.34,"baseline_median":35.855,"deviation":19.3,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.01432,"baseline_median":0.01187,"deviation":1.06,"direction":"above"}]},{"timestamp":"2026-01-01T12:38:00Z","service":"auth-service","anomaly":false,"score":-0.48236,"severity":0,"metrics":{"request_count":414.0,"error_rate":0.00906,"p95_latency_ms":65.29,"cpu_pct":26.72},"evidence":[]},{"timestamp":"2026-01-01T12:38:00Z","service":"order-service","anomaly":false,"score":-0.45917,"severity":0,"metrics":{"request_count":298.0,"error_rate":0.00785,"p95_latency_ms":126.88,"cpu_pct":36.96},"evidence":[]},{"timestamp":"2026-01-01T12:38:00Z","service":"search-service","anomaly":false,"score":-0.39295,"severity":0,"metrics":{"request_count":583.0,"error_rate":0.01587,"p95_latency_ms":152.88,"cpu_pct":42.98},"evidence":[]},{"timestamp":"2026-01-01T12:39:00Z","service":"api-gateway","anomaly":true,"score":-0.68637,"severity":98,"metrics":{"request_count":2835.0,"error_rate":0.00914,"p95_latency_ms":340.7,"cpu_pct":80.68},"evidence":[{"metric":"request_count","label":"Request volume","value":2835.0,"baseline_median":842.0,"deviation":50.73,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":340.7,"baseline_median":109.39,"deviation":45.42,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":80.68,"baseline_median":35.855,"deviation":19.89,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.00914,"baseline_median":0.01187,"deviation":-1.18,"direction":"below"}]},{"timestamp":"2026-01-01T12:39:00Z","service":"auth-service","anomaly":false,"score":-0.46864,"severity":0,"metrics":{"request_count":393.0,"error_rate":0.00436,"p95_latency_ms":74.75,"cpu_pct":27.35},"evidence":[]},{"timestamp":"2026-01-01T12:39:00Z","service":"order-service","anomaly":false,"score":-0.39928,"severity":0,"metrics":{"request_count":287.0,"error_rate":0.0118,"p95_latency_ms":130.68,"cpu_pct":33.6},"evidence":[]},{"timestamp":"2026-01-01T12:39:00Z","service":"search-service","anomaly":false,"score":-0.50596,"severity":0,"metrics":{"request_count":627.0,"error_rate":0.017,"p95_latency_ms":138.09,"cpu_pct":38.76},"evidence":[]},{"timestamp":"2026-01-01T12:40:00Z","service":"api-gateway","anomaly":true,"score":-0.68637,"severity":98,"metrics":{"request_count":2460.0,"error_rate":0.00915,"p95_latency_ms":325.96,"cpu_pct":83.12},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":325.96,"baseline_median":109.39,"deviation":42.53,"direction":"above"},{"metric":"request_count","label":"Request volume","value":2460.0,"baseline_median":842.0,"deviation":41.18,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":83.12,"baseline_median":35.855,"deviation":20.97,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.00915,"baseline_median":0.01187,"deviation":-1.17,"direction":"below"}]},{"timestamp":"2026-01-01T12:40:00Z","service":"auth-service","anomaly":false,"score":-0.51194,"severity":0,"metrics":{"request_count":412.0,"error_rate":0.0129,"p95_latency_ms":70.59,"cpu_pct":24.74},"evidence":[]},{"timestamp":"2026-01-01T12:40:00Z","service":"order-service","anomaly":false,"score":-0.41539,"severity":0,"metrics":{"request_count":301.0,"error_rate":0.00704,"p95_latency_ms":126.3,"cpu_pct":34.56},"evidence":[]},{"timestamp":"2026-01-01T12:40:00Z","service":"search-service","anomaly":false,"score":-0.41953,"severity":0,"metrics":{"request_count":581.0,"error_rate":0.01623,"p95_latency_ms":142.84,"cpu_pct":41.78},"evidence":[]},{"timestamp":"2026-01-01T12:41:00Z","service":"api-gateway","anomaly":true,"score":-0.69761,"severity":100,"metrics":{"request_count":2490.0,"error_rate":0.01493,"p95_latency_ms":330.2,"cpu_pct":78.68},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":330.2,"baseline_median":109.39,"deviation":43.36,"direction":"above"},{"metric":"request_count","label":"Request volume","value":2490.0,"baseline_median":842.0,"deviation":41.95,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":78.68,"baseline_median":35.855,"deviation":19.0,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.01493,"baseline_median":0.01187,"deviation":1.32,"direction":"above"}]},{"timestamp":"2026-01-01T12:41:00Z","service":"auth-service","anomaly":false,"score":-0.41842,"severity":0,"metrics":{"request_count":443.0,"error_rate":0.00737,"p95_latency_ms":71.53,"cpu_pct":28.43},"evidence":[]},{"timestamp":"2026-01-01T12:41:00Z","service":"order-service","anomaly":false,"score":-0.47292,"severity":0,"metrics":{"request_count":280.0,"error_rate":0.01181,"p95_latency_ms":128.57,"cpu_pct":26.82},"evidence":[]},{"timestamp":"2026-01-01T12:41:00Z","service":"search-service","anomaly":false,"score":-0.52143,"severity":0,"metrics":{"request_count":551.0,"error_rate":0.0124,"p95_latency_ms":153.95,"cpu_pct":46.63},"evidence":[]},{"timestamp":"2026-01-01T12:42:00Z","service":"api-gateway","anomaly":true,"score":-0.71624,"severity":100,"metrics":{"request_count":2667.0,"error_rate":0.01613,"p95_latency_ms":333.24,"cpu_pct":79.59},"evidence":[{"metric":"request_count","label":"Request volume","value":2667.0,"baseline_median":842.0,"deviation":46.45,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":333.24,"baseline_median":109.39,"deviation":43.95,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":79.59,"baseline_median":35.855,"deviation":19.41,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.01613,"baseline_median":0.01187,"deviation":1.84,"direction":"above"}]},{"timestamp":"2026-01-01T12:42:00Z","service":"auth-service","anomaly":false,"score":-0.55831,"severity":0,"metrics":{"request_count":407.0,"error_rate":0.01364,"p95_latency_ms":82.07,"cpu_pct":28.6},"evidence":[]},{"timestamp":"2026-01-01T12:42:00Z","service":"order-service","anomaly":false,"score":-0.38355,"severity":0,"metrics":{"request_count":291.0,"error_rate":0.00888,"p95_latency_ms":130.46,"cpu_pct":33.85},"evidence":[]},{"timestamp":"2026-01-01T12:42:00Z","service":"search-service","anomaly":false,"score":-0.41933,"severity":0,"metrics":{"request_count":632.0,"error_rate":0.01212,"p95_latency_ms":149.44,"cpu_pct":42.37},"evidence":[]},{"timestamp":"2026-01-01T12:43:00Z","service":"api-gateway","anomaly":true,"score":-0.68629,"severity":98,"metrics":{"request_count":2559.0,"error_rate":0.01272,"p95_latency_ms":323.79,"cpu_pct":80.5},"evidence":[{"metric":"request_count","label":"Request volume","value":2559.0,"baseline_median":842.0,"deviation":43.7,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":323.79,"baseline_median":109.39,"deviation":42.1,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":80.5,"baseline_median":35.855,"deviation":19.81,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.01272,"baseline_median":0.01187,"deviation":0.37,"direction":"above"}]},{"timestamp":"2026-01-01T12:43:00Z","service":"auth-service","anomaly":false,"score":-0.3896,"severity":0,"metrics":{"request_count":420.0,"error_rate":0.00938,"p95_latency_ms":75.7,"cpu_pct":24.75},"evidence":[]},{"timestamp":"2026-01-01T12:43:00Z","service":"order-service","anomaly":false,"score":-0.39345,"severity":0,"metrics":{"request_count":281.0,"error_rate":0.0109,"p95_latency_ms":120.91,"cpu_pct":31.09},"evidence":[]},{"timestamp":"2026-01-01T12:43:00Z","service":"search-service","anomaly":false,"score":-0.57026,"severity":0,"metrics":{"request_count":572.0,"error_rate":0.01275,"p95_latency_ms":167.28,"cpu_pct":46.75},"evidence":[]},{"timestamp":"2026-01-01T12:44:00Z","service":"api-gateway","anomaly":true,"score":-0.68217,"severity":98,"metrics":{"request_count":2511.0,"error_rate":0.0122,"p95_latency_ms":337.95,"cpu_pct":78.28},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":337.95,"baseline_median":109.39,"deviation":44.88,"direction":"above"},{"metric":"request_count","label":"Request volume","value":2511.0,"baseline_median":842.0,"deviation":42.48,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":78.28,"baseline_median":35.855,"deviation":18.83,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.0122,"baseline_median":0.01187,"deviation":0.14,"direction":"above"}]},{"timestamp":"2026-01-01T12:44:00Z","service":"auth-service","anomaly":false,"score":-0.4798,"severity":0,"metrics":{"request_count":430.0,"error_rate":0.00417,"p95_latency_ms":77.17,"cpu_pct":23.69},"evidence":[]},{"timestamp":"2026-01-01T12:44:00Z","service":"order-service","anomaly":false,"score":-0.48028,"severity":0,"metrics":{"request_count":289.0,"error_rate":0.01026,"p95_latency_ms":109.55,"cpu_pct":32.21},"evidence":[]},{"timestamp":"2026-01-01T12:44:00Z","service":"search-service","anomaly":false,"score":-0.41662,"severity":0,"metrics":{"request_count":591.0,"error_rate":0.01641,"p95_latency_ms":157.03,"cpu_pct":41.89},"evidence":[]},{"timestamp":"2026-01-01T12:45:00Z","service":"api-gateway","anomaly":true,"score":-0.71945,"severity":100,"metrics":{"request_count":2568.0,"error_rate":0.01726,"p95_latency_ms":327.12,"cpu_pct":75.0},"evidence":[{"metric":"request_count","label":"Request volume","value":2568.0,"baseline_median":842.0,"deviation":43.93,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":327.12,"baseline_median":109.39,"deviation":42.75,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":75.0,"baseline_median":35.855,"deviation":17.37,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.01726,"baseline_median":0.01187,"deviation":2.32,"direction":"above"}]},{"timestamp":"2026-01-01T12:45:00Z","service":"auth-service","anomaly":false,"score":-0.48006,"severity":0,"metrics":{"request_count":437.0,"error_rate":0.00891,"p95_latency_ms":69.46,"cpu_pct":33.39},"evidence":[]},{"timestamp":"2026-01-01T12:45:00Z","service":"order-service","anomaly":false,"score":-0.43945,"severity":0,"metrics":{"request_count":301.0,"error_rate":0.01125,"p95_latency_ms":124.48,"cpu_pct":28.13},"evidence":[]},{"timestamp":"2026-01-01T12:45:00Z","service":"search-service","anomaly":false,"score":-0.4925,"severity":0,"metrics":{"request_count":544.0,"error_rate":0.0139,"p95_latency_ms":149.69,"cpu_pct":42.17},"evidence":[]},{"timestamp":"2026-01-01T12:46:00Z","service":"api-gateway","anomaly":true,"score":-0.67703,"severity":97,"metrics":{"request_count":2382.0,"error_rate":0.01143,"p95_latency_ms":337.38,"cpu_pct":80.4},"evidence":[{"metric":"p95_latency_ms","label":"P95 latency","value":337.38,"baseline_median":109.39,"deviation":44.77,"direction":"above"},{"metric":"request_count","label":"Request volume","value":2382.0,"baseline_median":842.0,"deviation":39.2,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":80.4,"baseline_median":35.855,"deviation":19.77,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.01143,"baseline_median":0.01187,"deviation":-0.19,"direction":"below"}]},{"timestamp":"2026-01-01T12:46:00Z","service":"auth-service","anomaly":false,"score":-0.41385,"severity":0,"metrics":{"request_count":412.0,"error_rate":0.00946,"p95_latency_ms":69.73,"cpu_pct":27.91},"evidence":[]},{"timestamp":"2026-01-01T12:46:00Z","service":"order-service","anomaly":false,"score":-0.50397,"severity":0,"metrics":{"request_count":276.0,"error_rate":0.00487,"p95_latency_ms":125.81,"cpu_pct":29.48},"evidence":[]},{"timestamp":"2026-01-01T12:46:00Z","service":"search-service","anomaly":false,"score":-0.40274,"severity":0,"metrics":{"request_count":624.0,"error_rate":0.01307,"p95_latency_ms":154.08,"cpu_pct":41.24},"evidence":[]},{"timestamp":"2026-01-01T12:47:00Z","service":"api-gateway","anomaly":false,"score":-0.40843,"severity":0,"metrics":{"request_count":879.0,"error_rate":0.01194,"p95_latency_ms":104.5,"cpu_pct":36.77},"evidence":[]},{"timestamp":"2026-01-01T12:47:00Z","service":"auth-service","anomaly":false,"score":-0.47628,"severity":0,"metrics":{"request_count":417.0,"error_rate":0.01062,"p95_latency_ms":82.13,"cpu_pct":27.55},"evidence":[]},{"timestamp":"2026-01-01T12:47:00Z","service":"order-service","anomaly":false,"score":-0.40307,"severity":0,"metrics":{"request_count":292.0,"error_rate":0.01185,"p95_latency_ms":124.1,"cpu_pct":34.71},"evidence":[]},{"timestamp":"2026-01-01T12:47:00Z","service":"search-service","anomaly":false,"score":-0.46158,"severity":0,"metrics":{"request_count":651.0,"error_rate":0.01501,"p95_latency_ms":158.01,"cpu_pct":46.09},"evidence":[]},{"timestamp":"2026-01-01T12:48:00Z","service":"api-gateway","anomaly":true,"score":-0.60153,"severity":59,"metrics":{"request_count":963.0,"error_rate":0.01188,"p95_latency_ms":114.87,"cpu_pct":30.1},"evidence":[{"metric":"request_count","label":"Request volume","value":963.0,"baseline_median":842.0,"deviation":3.08,"direction":"above"},{"metric":"cpu_pct","label":"CPU utilization","value":30.1,"baseline_median":35.855,"deviation":-2.55,"direction":"below"},{"metric":"p95_latency_ms","label":"P95 latency","value":114.87,"baseline_median":109.39,"deviation":1.08,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.01188,"baseline_median":0.01187,"deviation":0.0,"direction":"above"}]},{"timestamp":"2026-01-01T12:48:00Z","service":"auth-service","anomaly":false,"score":-0.38279,"severity":0,"metrics":{"request_count":428.0,"error_rate":0.00736,"p95_latency_ms":74.92,"cpu_pct":29.5},"evidence":[]},{"timestamp":"2026-01-01T12:48:00Z","service":"order-service","anomaly":false,"score":-0.52305,"severity":0,"metrics":{"request_count":303.0,"error_rate":0.0124,"p95_latency_ms":122.49,"cpu_pct":25.98},"evidence":[]},{"timestamp":"2026-01-01T12:48:00Z","service":"search-service","anomaly":false,"score":-0.44264,"severity":0,"metrics":{"request_count":576.0,"error_rate":0.01528,"p95_latency_ms":159.1,"cpu_pct":44.83},"evidence":[]},{"timestamp":"2026-01-01T12:49:00Z","service":"api-gateway","anomaly":false,"score":-0.41778,"severity":0,"metrics":{"request_count":874.0,"error_rate":0.01166,"p95_latency_ms":102.98,"cpu_pct":34.4},"evidence":[]},{"timestamp":"2026-01-01T12:49:00Z","service":"auth-service","anomaly":false,"score":-0.51672,"severity":0,"metrics":{"request_count":437.0,"error_rate":0.00307,"p95_latency_ms":69.57,"cpu_pct":24.38},"evidence":[]},{"timestamp":"2026-01-01T12:49:00Z","service":"order-service","anomaly":false,"score":-0.39414,"severity":0,"metrics":{"request_count":296.0,"error_rate":0.00928,"p95_latency_ms":122.92,"cpu_pct":35.05},"evidence":[]},{"timestamp":"2026-01-01T12:49:00Z","service":"search-service","anomaly":false,"score":-0.4892,"severity":0,"metrics":{"request_count":624.0,"error_rate":0.01058,"p95_latency_ms":149.91,"cpu_pct":46.19},"evidence":[]},{"timestamp":"2026-01-01T12:50:00Z","service":"api-gateway","anomaly":false,"score":-0.3909,"severity":0,"metrics":{"request_count":831.0,"error_rate":0.01352,"p95_latency_ms":109.21,"cpu_pct":35.02},"evidence":[]},{"timestamp":"2026-01-01T12:50:00Z","service":"auth-service","anomaly":false,"score":-0.40153,"severity":0,"metrics":{"request_count":425.0,"error_rate":0.00955,"p95_latency_ms":73.86,"cpu_pct":24.6},"evidence":[]},{"timestamp":"2026-01-01T12:50:00Z","service":"order-service","anomaly":false,"score":-0.52437,"severity":0,"metrics":{"request_count":290.0,"error_rate":0.01107,"p95_latency_ms":130.59,"cpu_pct":25.18},"evidence":[]},{"timestamp":"2026-01-01T12:50:00Z","service":"search-service","anomaly":false,"score":-0.52141,"severity":0,"metrics":{"request_count":575.0,"error_rate":0.01179,"p95_latency_ms":163.42,"cpu_pct":40.14},"evidence":[]},{"timestamp":"2026-01-01T12:51:00Z","service":"api-gateway","anomaly":false,"score":-0.42261,"severity":0,"metrics":{"request_count":841.0,"error_rate":0.01078,"p95_latency_ms":115.25,"cpu_pct":39.49},"evidence":[]},{"timestamp":"2026-01-01T12:51:00Z","service":"auth-service","anomaly":false,"score":-0.51463,"severity":0,"metrics":{"request_count":456.0,"error_rate":0.00994,"p95_latency_ms":70.72,"cpu_pct":26.12},"evidence":[]},{"timestamp":"2026-01-01T12:51:00Z","service":"order-service","anomaly":false,"score":-0.49744,"severity":0,"metrics":{"request_count":315.0,"error_rate":0.00966,"p95_latency_ms":126.43,"cpu_pct":36.18},"evidence":[]},{"timestamp":"2026-01-01T12:51:00Z","service":"search-service","anomaly":false,"score":-0.42632,"severity":0,"metrics":{"request_count":637.0,"error_rate":0.01562,"p95_latency_ms":140.83,"cpu_pct":43.01},"evidence":[]},{"timestamp":"2026-01-01T12:52:00Z","service":"api-gateway","anomaly":false,"score":-0.41481,"severity":0,"metrics":{"request_count":822.0,"error_rate":0.00843,"p95_latency_ms":113.6,"cpu_pct":37.5},"evidence":[]},{"timestamp":"2026-01-01T12:52:00Z","service":"auth-service","anomaly":false,"score":-0.41382,"severity":0,"metrics":{"request_count":417.0,"error_rate":0.01,"p95_latency_ms":73.3,"cpu_pct":24.9},"evidence":[]},{"timestamp":"2026-01-01T12:52:00Z","service":"order-service","anomaly":false,"score":-0.50994,"severity":0,"metrics":{"request_count":289.0,"error_rate":0.00522,"p95_latency_ms":131.78,"cpu_pct":28.77},"evidence":[]},{"timestamp":"2026-01-01T12:52:00Z","service":"search-service","anomaly":false,"score":-0.46949,"severity":0,"metrics":{"request_count":613.0,"error_rate":0.01276,"p95_latency_ms":150.27,"cpu_pct":37.97},"evidence":[]},{"timestamp":"2026-01-01T12:53:00Z","service":"api-gateway","anomaly":false,"score":-0.3973,"severity":0,"metrics":{"request_count":833.0,"error_rate":0.01383,"p95_latency_ms":112.29,"cpu_pct":36.97},"evidence":[]},{"timestamp":"2026-01-01T12:53:00Z","service":"auth-service","anomaly":false,"score":-0.44419,"severity":0,"metrics":{"request_count":451.0,"error_rate":0.0078,"p95_latency_ms":74.18,"cpu_pct":27.52},"evidence":[]},{"timestamp":"2026-01-01T12:53:00Z","service":"order-service","anomaly":false,"score":-0.40961,"severity":0,"metrics":{"request_count":297.0,"error_rate":0.00955,"p95_latency_ms":127.02,"cpu_pct":35.49},"evidence":[]},{"timestamp":"2026-01-01T12:53:00Z","service":"search-service","anomaly":false,"score":-0.42095,"severity":0,"metrics":{"request_count":583.0,"error_rate":0.0163,"p95_latency_ms":144.53,"cpu_pct":40.8},"evidence":[]},{"timestamp":"2026-01-01T12:54:00Z","service":"api-gateway","anomaly":false,"score":-0.51596,"severity":0,"metrics":{"request_count":869.0,"error_rate":0.00945,"p95_latency_ms":98.33,"cpu_pct":37.87},"evidence":[]},{"timestamp":"2026-01-01T12:54:00Z","service":"auth-service","anomaly":true,"score":-0.59306,"severity":57,"metrics":{"request_count":405.0,"error_rate":0.00671,"p95_latency_ms":81.32,"cpu_pct":37.55},"evidence":[{"metric":"cpu_pct","label":"CPU utilization","value":37.55,"baseline_median":28.075,"deviation":2.59,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":81.32,"baseline_median":74.51,"deviation":1.53,"direction":"above"},{"metric":"request_count","label":"Request volume","value":405.0,"baseline_median":422.0,"deviation":-0.96,"direction":"below"},{"metric":"error_rate","label":"Error rate","value":0.00671,"baseline_median":0.007905,"deviation":-0.48,"direction":"below"}]},{"timestamp":"2026-01-01T12:54:00Z","service":"order-service","anomaly":false,"score":-0.41701,"severity":0,"metrics":{"request_count":280.0,"error_rate":0.00718,"p95_latency_ms":130.67,"cpu_pct":31.24},"evidence":[]},{"timestamp":"2026-01-01T12:54:00Z","service":"search-service","anomaly":false,"score":-0.48554,"severity":0,"metrics":{"request_count":666.0,"error_rate":0.01548,"p95_latency_ms":143.36,"cpu_pct":44.55},"evidence":[]},{"timestamp":"2026-01-01T12:55:00Z","service":"api-gateway","anomaly":false,"score":-0.44856,"severity":0,"metrics":{"request_count":846.0,"error_rate":0.01125,"p95_latency_ms":119.67,"cpu_pct":35.62},"evidence":[]},{"timestamp":"2026-01-01T12:55:00Z","service":"auth-service","anomaly":false,"score":-0.45577,"severity":0,"metrics":{"request_count":394.0,"error_rate":0.00631,"p95_latency_ms":79.73,"cpu_pct":26.42},"evidence":[]},{"timestamp":"2026-01-01T12:55:00Z","service":"order-service","anomaly":false,"score":-0.43062,"severity":0,"metrics":{"request_count":307.0,"error_rate":0.01033,"p95_latency_ms":134.09,"cpu_pct":32.83},"evidence":[]},{"timestamp":"2026-01-01T12:55:00Z","service":"search-service","anomaly":false,"score":-0.41582,"severity":0,"metrics":{"request_count":588.0,"error_rate":0.01751,"p95_latency_ms":148.67,"cpu_pct":43.02},"evidence":[]},{"timestamp":"2026-01-01T12:56:00Z","service":"api-gateway","anomaly":false,"score":-0.54676,"severity":0,"metrics":{"request_count":913.0,"error_rate":0.01356,"p95_latency_ms":107.09,"cpu_pct":41.69},"evidence":[]},{"timestamp":"2026-01-01T12:56:00Z","service":"auth-service","anomaly":false,"score":-0.42262,"severity":0,"metrics":{"request_count":437.0,"error_rate":0.00785,"p95_latency_ms":70.4,"cpu_pct":30.63},"evidence":[]},{"timestamp":"2026-01-01T12:56:00Z","service":"order-service","anomaly":false,"score":-0.53148,"severity":0,"metrics":{"request_count":290.0,"error_rate":0.01279,"p95_latency_ms":116.76,"cpu_pct":37.64},"evidence":[]},{"timestamp":"2026-01-01T12:56:00Z","service":"search-service","anomaly":false,"score":-0.51557,"severity":0,"metrics":{"request_count":612.0,"error_rate":0.01184,"p95_latency_ms":133.07,"cpu_pct":42.7},"evidence":[]},{"timestamp":"2026-01-01T12:57:00Z","service":"api-gateway","anomaly":false,"score":-0.3896,"severity":0,"metrics":{"request_count":854.0,"error_rate":0.01151,"p95_latency_ms":111.99,"cpu_pct":34.51},"evidence":[]},{"timestamp":"2026-01-01T12:57:00Z","service":"auth-service","anomaly":false,"score":-0.49966,"severity":0,"metrics":{"request_count":409.0,"error_rate":0.01193,"p95_latency_ms":69.5,"cpu_pct":31.53},"evidence":[]},{"timestamp":"2026-01-01T12:57:00Z","service":"order-service","anomaly":false,"score":-0.39917,"severity":0,"metrics":{"request_count":297.0,"error_rate":0.00717,"p95_latency_ms":125.01,"cpu_pct":31.45},"evidence":[]},{"timestamp":"2026-01-01T12:57:00Z","service":"search-service","anomaly":false,"score":-0.46813,"severity":0,"metrics":{"request_count":579.0,"error_rate":0.01393,"p95_latency_ms":161.61,"cpu_pct":45.08},"evidence":[]},{"timestamp":"2026-01-01T12:58:00Z","service":"api-gateway","anomaly":false,"score":-0.58319,"severity":0,"metrics":{"request_count":900.0,"error_rate":0.01593,"p95_latency_ms":97.87,"cpu_pct":35.14},"evidence":[]},{"timestamp":"2026-01-01T12:58:00Z","service":"auth-service","anomaly":false,"score":-0.51825,"severity":0,"metrics":{"request_count":461.0,"error_rate":0.00622,"p95_latency_ms":72.79,"cpu_pct":26.83},"evidence":[]},{"timestamp":"2026-01-01T12:58:00Z","service":"order-service","anomaly":false,"score":-0.49452,"severity":0,"metrics":{"request_count":268.0,"error_rate":0.01291,"p95_latency_ms":128.91,"cpu_pct":29.99},"evidence":[]},{"timestamp":"2026-01-01T12:58:00Z","service":"search-service","anomaly":false,"score":-0.56789,"severity":0,"metrics":{"request_count":641.0,"error_rate":0.00877,"p95_latency_ms":159.94,"cpu_pct":42.75},"evidence":[]},{"timestamp":"2026-01-01T12:59:00Z","service":"api-gateway","anomaly":false,"score":-0.40557,"severity":0,"metrics":{"request_count":812.0,"error_rate":0.01226,"p95_latency_ms":114.84,"cpu_pct":36.02},"evidence":[]},{"timestamp":"2026-01-01T12:59:00Z","service":"auth-service","anomaly":false,"score":-0.3981,"severity":0,"metrics":{"request_count":414.0,"error_rate":0.0065,"p95_latency_ms":70.13,"cpu_pct":26.09},"evidence":[]},{"timestamp":"2026-01-01T12:59:00Z","service":"order-service","anomaly":true,"score":-0.59217,"severity":56,"metrics":{"request_count":297.0,"error_rate":0.01496,"p95_latency_ms":117.15,"cpu_pct":38.45},"evidence":[{"metric":"cpu_pct","label":"CPU utilization","value":38.45,"baseline_median":32.305,"deviation":2.3,"direction":"above"},{"metric":"error_rate","label":"Error rate","value":0.01496,"baseline_median":0.00958,"deviation":2.09,"direction":"above"},{"metric":"p95_latency_ms","label":"P95 latency","value":117.15,"baseline_median":124.335,"deviation":-1.05,"direction":"below"},{"metric":"request_count","label":"Request volume","value":297.0,"baseline_median":289.0,"deviation":0.6,"direction":"above"}]},{"timestamp":"2026-01-01T12:59:00Z","service":"search-service","anomaly":false,"score":-0.45665,"severity":0,"metrics":{"request_count":621.0,"error_rate":0.01256,"p95_latency_ms":154.59,"cpu_pct":38.72},"evidence":[]},{"timestamp":"2026-01-01T13:00:00Z","service":"api-gateway","anomaly":false,"score":-0.4438,"severity":0,"metrics":{"request_count":880.0,"error_rate":0.01477,"p95_latency_ms":111.33,"cpu_pct":37.25},"evidence":[]},{"timestamp":"2026-01-01T13:00:00Z","service":"auth-service","anomaly":false,"score":-0.4212,"severity":0,"metrics":{"request_count":428.0,"error_rate":0.00474,"p95_latency_ms":75.29,"cpu_pct":29.14},"evidence":[]},{"timestamp":"2026-01-01T13:00:00Z","service":"order-service","anomaly":false,"score":-0.52659,"severity":0,"metrics":{"request_count":319.0,"error_rate":0.00689,"p95_latency_ms":129.56,"cpu_pct":30.94},"evidence":[]},{"timestamp":"2026-01-01T13:00:00Z","service":"search-service","anomaly":false,"score":-0.51066,"severity":0,"metrics":{"request_count":648.0,"error_rate":0.0205,"p95_latency_ms":152.85,"cpu_pct":41.92},"evidence":[]}],"model":{"algorithm":"Isolation Forest","baseline_tail":0.025,"training":"Separate healthy baseline per service","seed":42,"severity_note":"Severity ranks incidents on a heuristic scale of 0 to 100."},"benchmark":{"windows":320,"precision":0.8,"recall":1.0,"f1":0.8889,"confusion_matrix":{"true_negative":285,"false_positive":7,"false_negative":0,"true_positive":28}}}</script>
+  <script>// Canvas utilities for high-DPI screens. All coordinates below use CSS pixels.
+function surface(canvas) {
+  const {width: w, height: h} = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  canvas.width = Math.round(w * ratio);
+  canvas.height = Math.round(h * ratio);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ratio, ratio);
+  return {ctx, w, h};
+}
+
+function sparkline(canvas, values, color) {
+  const {ctx, w, h} = surface(canvas);
+  if (!w || !values.length) return;
+  const low = Math.min(...values);
+  const delta = Math.max(...values) - low || 1;
+  ctx.beginPath();
+  ctx.lineJoin = 'round';
+  values.forEach((v, i) => {
+    const x = w * i / Math.max(1, values.length - 1);
+    ctx.lineTo(x, h - 4 - (h - 8) * (v - low) / delta);
+  });
+  if (values.length === 1) ctx.lineTo(w, h - 4);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1.65;
+  ctx.stroke();
+  const gradient = ctx.createLinearGradient(0, 0, 0, h);
+  gradient.addColorStop(0, color + '48');
+  gradient.addColorStop(1, color + '00');
+  ctx.lineTo(w, h);
+  ctx.lineTo(0, h);
+  ctx.fillStyle = gradient;
+  ctx.fill();
+}
+
+function niceInterval(raw) {
+  const base = 10 ** Math.floor(Math.log10(raw));
+  return [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10]
+    .find(factor => factor * base >= raw) * base;
+}
+
+function timeLabel(time, duration) {
+  const stamp = new Date(time).toISOString();
+  if (duration >= 86400000) return stamp.slice(5, 10) + ' ' + stamp.slice(11, 16);
+  return stamp.slice(11, duration < 1000 ? 23 : duration < 300000 ? 19 : 16);
+}
+
+// Series are positioned by actual UTC time, even with irregular sampling.
+function drawMetric(canvas, points, colors, metric, hoverTime = null) {
+  const {ctx, w, h} = surface(canvas);
+  if (!w || !points.length) return;
+  const percent = ['error_rate', 'cpu_pct'].includes(metric);
+  const value = p => p.metrics[metric] * (metric === 'error_rate' ? 100 : 1);
+  const suffix = percent ? '%' : metric === 'p95_latency_ms' ? ' ms' : '';
+  const maximum = Math.max(...points.map(value));
+  const interval = niceInterval((maximum || 1) / 4);
+  const ticks = Array.from({length:5}, (_, i) => i * interval);
+  const scale = n => (n >= 10000 ? compact(n) : Number(n.toPrecision(4))) + suffix;
+  ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif';
+  const left = Math.max(...ticks.map(v => ctx.measureText(scale(v)).width)) + 17;
+  const right = w - 15, bottom = h - 30, top = 14;
+  const minTime = points[0].time, maxTime = points.at(-1).time;
+  const duration = maxTime - minTime;
+  const x = time => left + (duration ? (time - minTime) / duration : .5) * (right - left);
+  const y = n => bottom - n / ticks[4] * (bottom - top);
+  ctx.lineWidth = 1;
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#98a9bf';
+  for (const tick of ticks) {
+    const py = Math.round(y(tick)) + .5;
+    ctx.fillText(scale(tick), left - 11, py);
+    ctx.strokeStyle = '#263449';
+    ctx.beginPath();
+    ctx.moveTo(left, py);
+    ctx.lineTo(right, py);
+    ctx.stroke();
+  }
+  const sampleWidth = ctx.measureText(timeLabel(minTime, duration)).width;
+  const count = duration ? Math.min(6, Math.max(1, Math.floor((right - left) / (sampleWidth + 33)))) : 0;
+  for (let i = 0; i <= count; i++) {
+    const time = minTime + i * duration / (count || 1);
+    ctx.textAlign = !count ? 'center' : i === 0 ? 'left' : i === count ? 'right' : 'center';
+    ctx.fillText(timeLabel(time, duration), x(time), h - 9);
+  }
+  const series = new Map();
+  for (const p of points) {
+    if (!series.has(p.service)) series.set(p.service, []);
+    series.get(p.service).push(p);
+  }
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  for (const [name, rows] of series) {
+    const color = colors.get(name);
+    ctx.beginPath();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    rows.forEach(p => ctx.lineTo(x(p.time), y(value(p))));
+    ctx.stroke();
+    const gradient = ctx.createLinearGradient(0, 0, 0, bottom);
+    gradient.addColorStop(0, color + '30');
+    gradient.addColorStop(1, color + '00');
+    ctx.lineTo(x(rows.at(-1).time), bottom);
+    ctx.lineTo(x(rows[0].time), bottom);
+    ctx.fillStyle = gradient;
+    ctx.fill();
+    if (rows.length === 1) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x(rows[0].time), y(value(rows[0])), 3, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  }
+  if (hoverTime !== null) {
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#77879c';
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x(hoverTime), top);
+    ctx.lineTo(x(hoverTime), bottom);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    points.filter(p => p.time === hoverTime).forEach(p => {
+      ctx.fillStyle = colors.get(p.service);
+      ctx.beginPath();
+      ctx.arc(x(p.time), y(value(p)), 4, 0, 2 * Math.PI);
+      ctx.fill();
+    });
+  }
+  return position => minTime + duration * (position - left) / (right - left);
+}
+</script>
+  <script>'use strict';
+const el = id => document.getElementById(id);
+const snapshot = JSON.parse(el('snapshot').textContent);
+const palette = ['#57e3c0', '#ae99ff', '#ffbe70', '#70b4ff', '#fc87ad', '#9ed576'];
+const labels = {p95_latency_ms:'P95 latency', request_count:'Requests', error_rate:'Error rate', cpu_pct:'CPU utilization'};
+const icons = {
+  upload: 'M12 15V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+  request_count: 'M3 7h17l-4-4m5 14H4l4 4',
+  error_rate: 'M12 3 2 20h20L12 3zm0 6v4m0 3v.1',
+  p95_latency_ms: 'M2 12h5l3-9 4 18 3-9h5',
+  cpu_pct: 'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+  anomaly: 'M12 2 2 12l10 10 10-10L12 2zm0 6v5m0 3v.1'
+};
+function icon(name, color = 'currentColor', size = 17) {
+  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
+}
+document.querySelectorAll('[data-icon]').forEach(btn => btn.insertAdjacentHTML('afterbegin',icon(btn.dataset.icon)));
+const compact = new Intl.NumberFormat('en-US', {notation:'compact',maximumFractionDigits:2}).format;
+const number = new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format;
+const pct = v => number(v * 100) + '%';
+const utc = s => new Date(s).toISOString().replace('T',' ').replace('.000Z','').replace('Z','');
+const display = (v, key) => key === 'error_rate' ? pct(v) :
+  number(v) + (key === 'cpu_pct' ? '%' : key === 'p95_latency_ms' ? ' ms' : '');
+const maximum = (rows, key) => Math.max(...rows.map(p => p.metrics[key]));
+const total = rows => rows.reduce((sum, p) => sum + p.metrics.request_count, 0);
+function errorRate(rows) {
+  const volume = total(rows);
+  return volume ? rows.reduce((sum,p) => sum + p.metrics.request_count * p.metrics.error_rate, 0) / volume : null;
+}
+function rateText(rows) {
+  const rate = errorRate(rows);
+  return rate === null ? '—' : pct(rate);
+}
+const flags = rows => rows.filter(p => p.anomaly).length;
+const empty = '<p class="empty">No incidents in this selection.</p>';
+
+let dataset, source, service = '', page = 'overview', pageIndex = 0;
+let colors, points, incidents, services, chartScale, sparks, focused;
+const pageSize = 15;
+const selected = row => !service || row.service === service;
+const nameTag = name => `<i style="--line:${colors.get(name)}"></i>${name}`;
+const severityColor = score => score >= 85 ? '#ff858d' : score >= 65 ? '#ffbe70' : '#9cb6d7';
+
+function loadDataset(result, label) {
+  dataset = result;
+  source = label;
+  // Service identifiers are restricted to ASCII letters, numbers, underscores, dots and hyphens.
+  for (const group of [dataset.points, dataset.incidents, dataset.services]) {
+    if (!group.every(row => /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/.test(row.service))) throw Error('Invalid service identifier.');
+  }
+  dataset.points.forEach(p => { p.time = Date.parse(p.timestamp); });
+  colors = new Map(dataset.services.map((row,i) => [row.service, palette[i] || `hsl(${(i*137.5)%360},75%,72%)`]));
+  // Extra series use hexadecimal colors so canvas accepts alpha suffixes.
+  const swatch = document.createElement('canvas').getContext('2d');
+  colors.forEach((color,name) => {swatch.fillStyle = color; colors.set(name,swatch.fillStyle);});
+  el('source').textContent = label;
+  el('service').replaceChildren(new Option('All services',''), ...dataset.services.map(s => new Option(s.service,s.service)));
+  el('workspace').hidden = false;
+  el('status').hidden = true;
+  el('metric').value = 'p95_latency_ms';
+  navigate('overview');
+}
+
+function navigate(view) {
+  page = view;
+  pageIndex = 0;
+  service = el('service').value;
+  points = dataset.points.filter(selected);
+  services = dataset.services.filter(selected);
+  incidents = dataset.incidents.filter(selected);
+  document.querySelectorAll('nav button').forEach(btn => {
+    if (btn.dataset.page === view) btn.setAttribute('aria-current','page');
+    else btn.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('main section').forEach(panel => {panel.hidden = panel.id !== view;});
+  el('title').textContent = {overview:'Service overview', incidents:'Incident explorer', model:'Model details'}[view];
+  const first = utc(points[0].timestamp), last = utc(points.at(-1).timestamp);
+  const day = new Date(points[0].time).toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+  const sameDay = first.slice(0,10) === last.slice(0,10);
+  const precision = (first.endsWith(':00') && last.endsWith(':00')) ? 16 : undefined;
+  const range = sameDay ? `${day}  ·  ${first.slice(11,precision)} – ${last.slice(11,precision)} UTC` : `${first} – ${last} UTC`;
+  el('range').textContent = range;
+  el('foot').textContent = `Isolation Forest  ·  ${number(points.length)} service windows  ·  ${source}`;
+  el('tooltip').hidden = true;
+  if (view === 'overview') renderOverview();
+  if (view === 'incidents') renderList();
+  if (view === 'model') renderModel();
+}
+
+function renderOverview() {
+  const timeGroups = new Map();
+  for (const p of points) {
+    if (!timeGroups.has(p.time)) timeGroups.set(p.time, []);
+    timeGroups.get(p.time).push(p);
+  }
+  const groups = [...timeGroups.values()];
+  const volume = total(points);
+  const peak = maximum(points,'p95_latency_ms');
+  const count = flags(points);
+  const metrics = [
+    ['request_count','Total requests', volume >= 1e6 ? compact(volume) : number(volume), `${services.length} service${services.length === 1 ? '' : 's'}`,palette[0],total],
+    ['p95_latency_ms','Peak P95 latency', `${peak >= 10000 ? compact(peak) : number(Math.round(peak * 10) / 10)} ms`,'Across selected windows',palette[3],g => maximum(g,'p95_latency_ms')],
+    ['error_rate','Error rate',rateText(points),'Weighted by requests',palette[2],g => errorRate(g) ?? 0],
+    ['anomaly','Flagged windows',number(count),`${pct(count/points.length)} of ${number(points.length)} windows`,'#ff858d',flags]
+  ];
+  el('cards').innerHTML = metrics.map(([key,label,value,subtitle,color]) =>
+    `<div class="card"><div class="caption">${icon(key,color)}${label}</div><strong>${value}</strong><small>${subtitle}</small><canvas aria-hidden="true"></canvas></div>`
+  ).join('');
+  sparks = metrics.map((m,i) => [el('cards').children[i].querySelector('canvas'), groups.map(m[5]), m[4]]);
+  el('legend').innerHTML = services.map(s => `<span>${nameTag(s.service)}</span>`).join('');
+  el('top').innerHTML = incidents.slice(0,4).map(incidentRow).join('') || empty;
+  el('services').innerHTML = services.map(({service:name,anomalies}) => {
+    const rows = points.filter(p => p.service === name);
+    const len = Math.min(rows.length,80);
+    const history = Array.from({length:len},(_,i) => {
+      const segment = rows.slice(Math.floor(i*rows.length/len),Math.floor((i+1)*rows.length/len));
+      return `<b class="${flags(segment) ? 'flag' : ''}" title="${utc(segment[0].timestamp)} UTC · ${flags(segment)}/${segment.length} flagged"></b>`;
+    }).join('');
+    return `<tr><td><button class="service-btn" data-service="${name}">${nameTag(name)}</button></td>
+      <td><div class="timeline" aria-label="Oldest to newest windows">${history}</div></td>
+      <td>${number(total(rows))}</td><td>${rateText(rows)}</td><td>${display(maximum(rows,'p95_latency_ms'),'p95_latency_ms')}</td>
+      <td>${anomalies} / ${rows.length}</td></tr>`;
+  }).join('');
+  refreshCharts();
+}
+
+function refreshCharts() {
+  if (!points || page !== 'overview') return;
+  el('tooltip').hidden = true;
+  sparks.forEach(args => sparkline(...args));
+  const metric = el('metric').value;
+  el('chart').setAttribute('aria-label', `${labels[metric]} over time, maximum ${display(maximum(points,metric),metric)}`);
+  chartScale = drawMetric(el('chart'), points, colors, metric);
+}
+new ResizeObserver(refreshCharts).observe(el('chartPanel'));
+el('metric').onchange = refreshCharts;
+el('chart').onpointermove = event => {
+  if (!chartScale) return;
+  const target = chartScale(event.offsetX);
+  const nearest = points.reduce((a,b) => Math.abs(target - a.time) < Math.abs(target - b.time) ? a : b);
+  const rows = points.filter(p => p.time === nearest.time);
+  const metric = el('metric').value;
+  const tip = el('tooltip');
+  tip.innerHTML = `${utc(nearest.timestamp)} UTC` + rows.slice(0,6).map(p =>
+    `<div style="color:${colors.get(p.service)}"><span>${p.service}</span><b>${display(p.metrics[metric],metric)}</b></div>`
+  ).join('') + (rows.length > 6 ? `+${rows.length-6} other services` : '');
+  tip.hidden = false;
+  tip.style.top = '4px';
+  const x = event.offsetX + tip.offsetWidth + 14 > el('chart').clientWidth ? event.offsetX - tip.offsetWidth - 12 : event.offsetX + 12;
+  tip.style.left = Math.max(0,x) + 'px';
+  drawMetric(el('chart'),points,colors,metric,nearest.time);
+};
+el('chart').onpointerleave = refreshCharts;
+
+function incidentRow(item) {
+  const e = item.evidence[0];
+  const tone = severityColor(item.severity);
+  const subtitle = `${labels[e.metric]} ${e.direction === 'above' ? '↑' : '↓'}  ·  ${item.windows} window${item.windows === 1 ? '' : 's'}`;
+  return `<button class="incident" data-inc="${item.id}" style="--tone:${tone}">
+    <span class="type">${icon(e.metric,tone,18)}</span>
+    <span class="copy"><b>${item.service}</b><small>${subtitle}</small></span>
+    ${page === 'incidents' ? `<span class="when">${item.id} · ${utc(item.start)} UTC</span>` : ''}
+    <span class="score" title="Severity out of 100" aria-label="Severity ${item.severity} out of 100">${item.severity}</span>
+    <span class="arrow" aria-hidden="true">›</span></button>`;
+}
+
+function renderList() {
+  const sorted = [...incidents];
+  if (el('sort').value === 'time') sorted.sort((a,b) => Date.parse(b.start) - Date.parse(a.start));
+  el('incidentCount').textContent = `${incidents.length} candidate${incidents.length === 1 ? '' : 's'}`;
+  el('all').innerHTML = sorted.slice(pageIndex*pageSize,(pageIndex+1)*pageSize).map(incidentRow).join('') || empty;
+  const pages = Math.ceil(incidents.length/pageSize);
+  document.querySelector('.pagination').hidden = pages <= 1;
+  el('pg').textContent = `${pageIndex+1} / ${pages}`;
+  el('prev').disabled = pageIndex === 0;
+  el('next').disabled = pageIndex + 1 >= pages;
+}
+
+function showIncident(item) {
+  focused = item;
+  const start = utc(item.start), end = utc(item.end);
+  el('detailContent').innerHTML = `<div class="detailmeta">${item.id} · Severity ${item.severity}/100</div>
+    <h2 id="incidentTitle">${item.service}</h2>
+    <p>${start}${start !== end ? ' – ' + end : ''} UTC<br>${item.summary}</p>
+    <p>Peak window · ${utc(item.peak_timestamp)} UTC</p>
+    ${item.evidence.map(e => `<div class="evidence"><span>${labels[e.metric]}</span><b>${display(e.value,e.metric)}</b>
+      <small>Baseline median ${display(e.baseline_median,e.metric)}</small><small>${e.deviation > 0 ? '+' : ''}${e.deviation} robust z</small></div>`).join('')}
+    <div class="hint"><strong>Suggested investigation</strong>${item.next_step}</div>`;
+  el('detail').showModal();
+}
+
+function renderModel() {
+  el('thresholds').innerHTML = services.map(s =>
+    `<tr><td><span class="statname">${nameTag(s.service)}</span></td><td>${s.baseline_windows}</td><td>${s.score_threshold}</td>
+      <td>${s.windows}</td><td>${pct(s.anomaly_rate)}</td></tr>`
+  ).join('');
+  const evalPanel = el('evaluation');
+  evalPanel.hidden = !dataset.benchmark || !!service;
+  if (!evalPanel.hidden) {
+    const b = dataset.benchmark;
+    const c = b.confusion_matrix;
+    evalPanel.innerHTML = `<h2>Demo evaluation</h2>
+      <p>Precision ${pct(b.precision)} · Recall ${pct(b.recall)} · F1 ${number(b.f1)}</p>
+      <p>The demo flagged ${c.true_positive} injected and ${c.false_positive} healthy windows. It missed ${c.false_negative} injected windows. These figures describe this synthetic dataset only.</p>`;
+  }
+}
+
+function downloadReport() {
+  const lines = ['# TraceMind incident report','',source + ' | ' + (service || 'All services'),
+    el('range').textContent, '', `${number(points.length)} windows | ${flags(points)} flagged | ${incidents.length} incident candidates`,
+    '', '## Service breakdown','', '| Service | Requests | Error rate | Peak P95 | Flagged |', '| --- | ---: | ---: | ---: | ---: |'];
+  for (const s of services) {
+    const rows = points.filter(p => p.service === s.service);
+    lines.push(`| ${s.service} | ${number(total(rows))} | ${rateText(rows)} | ${display(maximum(rows,'p95_latency_ms'),'p95_latency_ms')} | ${s.anomalies}/${s.windows} |`);
+  }
+  lines.push('', '## Incident candidates', '', 'Severity ranks unusual behavior on a 0–100 scale. Confirm possible causes using traces and logs.', '');
+  for (const i of incidents) {
+    lines.push(`### ${i.id} · ${i.service} · ${i.severity}/100`, '',
+      `${i.start} to ${i.end} (${i.windows} windows). Peak at ${i.peak_timestamp}.`, '');
+    for (const e of i.evidence) {
+      lines.push(`- ${e.label} measured ${display(e.value,e.metric)} against a baseline median of ${display(e.baseline_median,e.metric)} (robust z = ${e.deviation}).`);
+    }
+    lines.push('', i.next_step, '');
+  }
+  const url = URL.createObjectURL(new Blob([lines.join('\n')], {type:'text/markdown;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'tracemind-' + (service || 'all-services') + '.md';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+async function request(url, options = {}) {
+  const response = await fetch(url, options);
+  if (!response.headers.get('content-type')?.includes('application/json')) throw Error('The local API did not return JSON.');
+  const body = await response.json();
+  if (!response.ok) throw Error(body.detail || 'Unable to analyze this dataset.');
+  return body;
+}
+async function loadDemo() {
+  try {
+    loadDataset(snapshot || await request('/api/demo'), 'Synthetic demo');
+    el('upload').close();
+  } catch (err) {
+    el(el('upload').open ? 'error' : 'status').textContent = 'Could not load data. ' + err.message;
+  }
+}
+let activeUpload;
+el('upload').addEventListener('close', () => activeUpload?.abort());
+el('importForm').onsubmit = async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const controller = new AbortController();
+  activeUpload = controller;
+  el('run').disabled = true;
+  el('run').textContent = 'Analyzing…';
+  el('error').textContent = '';
+  try {
+    const files = [el('baseline').files[0],el('observed').files[0]];
+    if (files.some(file => file.size > 4100000)) throw Error('File exceeds 4.1 MB.');
+    const [baseline_csv, observed_csv] = await Promise.all(files.map(f => f.text()));
+    const result = await request('/api/analyze', {
+      method:'POST',signal:controller.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({baseline_csv,observed_csv})
+    });
+    if (el('upload').open) {
+      loadDataset(result,'Imported CSV');
+      el('upload').close();
+      form.reset();
+    }
+  } catch (err) {
+    if (!controller.signal.aborted) el('error').textContent = err.message;
+  } finally {
+    activeUpload = null;
+    el('run').textContent = 'Analyze';
+    el('run').disabled = false;
+  }
+};
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const data = button.dataset;
+  if (data.page) navigate(data.page);
+  if (data.inc) showIncident(incidents.find(i => i.id === data.inc));
+  if (data.service) {el('service').value = data.service; navigate('overview');}
+  if ('close' in data) button.closest('dialog').close();
+});
+el('load').onclick = () => {el('error').textContent = ''; el('upload').showModal();};
+el('focusService').onclick = () => {
+  el('detail').close();
+  el('service').value = focused.service;
+  el('metric').value = focused.evidence[0].metric;
+  navigate('overview');
+  window.scrollTo(0,0);
+};
+el('service').onchange = () => navigate(page);
+el('view').onclick = () => navigate('incidents');
+el('sort').onchange = () => {pageIndex = 0; renderList();};
+el('prev').onclick = () => {pageIndex--; renderList();};
+el('next').onclick = () => {pageIndex++; renderList();};
+el('reset').onclick = loadDemo;
+el('export').onclick = downloadReport;
+if (snapshot) { el('load').hidden = true; el('docs').hidden = true; }
+loadDemo();
+</script>
+</body>
+</html>
